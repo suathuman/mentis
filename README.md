@@ -49,7 +49,9 @@ Full specification (Turkish): [`README.tr.md`](README.tr.md) and `docs/`.
 
 ## Status
 
-Research project in active development — a specification plus a working kernel with tests, not a finished product. Documentation is written in Turkish. Built with Claude Code.
+Research project in active development — a specification plus a working kernel with tests, not a finished product. Documentation is written in Turkish.
 
 ---
 Made by [Suat Human](https://github.com/suathuman)
+
+<sub>Developed with the support of Claude Code.</sub>
