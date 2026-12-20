@@ -1,6 +1,6 @@
 # MENTIS — A Digital Mind
 
-> An autonomous, self-governing agent system that runs on a Mac: it plans its own work, researches, builds capabilities, runs small business experiments — and every action passes through a guardian that enforces permissions, budget and risk.
+> A research project on a self-governing agent system for a Mac: it is designed to plan its own work, research, build new capabilities and run small, controlled experiments — with every action passing through a guardian that enforces permissions, budget and risk.
 
 ![Python](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
@@ -11,9 +11,9 @@
 
 | Domain | Purpose |
 |---|---|
-| **CORE** | Personal digital mind — memory, goals, daily rhythm, knowledge |
-| **VENTURES** | Finds opportunities, drafts offers, runs sales & delivery pipelines (with personal-data scrubbing) |
-| **EVOLUTION** | Experiments on itself — canary releases, rollback, learning from results |
+| **CORE** | Personal digital mind — focus, ideas, playbooks, retrieval, self-review |
+| **VENTURES** | Demand research, product ideas and offer pipeline, with personal-data scrubbing |
+| **EVOLUTION** | Controlled self-improvement — sandboxed code patches, benchmarks, A/B tests, weekly review |
 
 ## Kernel
 
@@ -21,14 +21,14 @@
 kernel/
   guardian/            permissions, risk levels, budget, approval gates, kill switch
   pulse/               task lifecycle, leases, parallelism, crash recovery
-  memory/              layered memory, deletion and archive
+  memory/              memory store, deletion and archive
   capability_factory/  build / buy / reuse new skills, with public-API safety checks
-  finance_ledger/      double-entry ledger and reserves
+  finance_ledger/      append-only expense ledger (one entry per budget reservation)
   gateways/            model router, external services
-  observability/       metrics, incidents, traceability
+  observability/       metrics and traceability
   contracts/           events, outbox, evidence records, migrations
 apps/
-  cli/  desktop/  local_controller/    Mission Control UI and local daemon
+  cli/  desktop/  local_controller/    command line, local web UI and local daemon
 ```
 
 ## Design principles
@@ -49,7 +49,7 @@ Full specification (Turkish): [`README.tr.md`](README.tr.md) and `docs/`.
 
 ## Status
 
-Research project in active development. Built with Claude Code.
+Research project in active development — a specification plus a working kernel with tests, not a finished product. Documentation is written in Turkish. Built with Claude Code.
 
 ---
 Made by [Suat Human](https://github.com/suathuman)
