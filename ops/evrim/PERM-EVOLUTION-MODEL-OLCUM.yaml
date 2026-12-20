@@ -1,0 +1,43 @@
+schema_version: 2
+permission_id: PERM-EVOLUTION-MODEL-OLCUM
+version: 1
+issuer: USER
+subject:
+  domain: EVOLUTION
+  roles:
+  - sample_agent
+  goal_ids:
+  - GOAL-EVOLUTION
+resource:
+  provider: claude_code_cli
+  account_ref: claude_code_local
+  resource_types:
+  - model
+  targets:
+  - model:*
+actions_allowed:
+- model_call
+actions_denied:
+- send_message
+- publish
+- contract_sign
+- transfer_money
+- delete_account
+- change_permissions
+data:
+  maximum_sensitivity: INTERNAL
+  purpose: evolution_olcum
+  external_transfer: true
+limits:
+  calls_per_day: 30
+  total_cost_chf: 2
+  concurrency: 2
+  auto_risk_ceiling: R2
+validity:
+  from: '2026-11-11T18:44:07Z'
+  until: '2026-11-18T18:45:07Z'
+  revocable: true
+  require_recheck: true
+audit:
+  redact_secrets: true
+  log_decision: true

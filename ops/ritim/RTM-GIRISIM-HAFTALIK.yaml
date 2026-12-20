@@ -1,0 +1,12 @@
+# Ritim kaydı (ADR-074, ADR-085: sürekli döngü).
+rhythm_id: RTM-GIRISIM-HAFTALIK
+version: 2
+goal_id: GOAL-CORE
+domain: CORE
+purpose: Her gün kanıtlara bakıp para kazanma yollarını, varsayımlarını ve pazar sorularını yeniden önermek; bir model çağrısı.
+cadence:
+  every: daily
+  not_before_hour: 0
+generator: girisim_haftalik
+max_cost_rappen_per_run: 60
+enabled: true

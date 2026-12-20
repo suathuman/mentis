@@ -1,0 +1,13 @@
+# Ritim kaydı (ADR-074, ADR-085: sürekli döngü).
+rhythm_id: RTM-OGRENME-ISLE
+version: 2
+goal_id: GOAL-VENTURES-PROFIT
+domain: VENTURES
+purpose: Öğrenme raporlarını dosyaya yazmak, ilkeleri damıtmak ve kalan soruyu saymak; yerel işlem, model ve harcama yok.
+cadence:
+  every: interval
+  minutes: 60
+generator: ogrenme_isle
+max_cost_rappen_per_run: 0
+enabled: true
+after: RTM-OGRENME-GUNLUK

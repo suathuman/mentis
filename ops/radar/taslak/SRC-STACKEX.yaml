@@ -1,0 +1,26 @@
+# TASLAK — kayıtlı DEĞİL, etkin DEĞİL.
+schema_version: 1
+source_id: SRC-STACKEX
+version: 1
+name: Stack Exchange API — tekrarlayan teknik sorunlar ve ödüllü sorular
+official_url: https://api.stackexchange.com/docs
+category: MARKET_DATA
+official: true
+scheme: https
+allowed_hosts:
+- api.stackexchange.com
+path_prefixes:
+- /2.3/questions
+- /2.3/search
+auth_mode: NONE
+usage_terms_ref: '[DOĞRULANACAK — 14.11.2026''da okunamadı: stackoverflow.com ve api.stackexchange.com bu ortamdan erişilemedi. Kullanıcı ya da tarayıcıyla okunmalı; özellikle yapay zekâ/otomatik işleme kısıtları.] anahtarsız günlük kota, içerik lisansı (CC BY-SA bekleniyor: alıntıda atıf zorunlu), API kullanım koşulları'
+personal_data_basis: PUBLIC_PROFILE_MINIMIZED
+rate_limit_per_minute: 2
+cost_model: {unit: per_request, estimate_chf: 0}
+retention_allowed: true
+redistribution_allowed: false
+reliability: MEDIUM
+independence_group: GROUP-STACKEX
+owner_scope: {domain: VENTURES, project_id: null}
+result_data_class: PUBLIC
+status: DRAFT

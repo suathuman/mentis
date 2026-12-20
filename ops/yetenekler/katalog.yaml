@@ -1,0 +1,91 @@
+# Yetenek kataloğu (Capability Library çekirdeği) — 18.11.2026. Durum yalnız kanıtla ilerler:
+# KESFEDILDI → DEGERLENDIRILDI → ENTEGRE → TEST_EDILDI → GERCEK_GOREVDE_KULLANILDI → DEGERI_KANITLANDI | ENGELLENDI
+# "kullanan": aracı kim entegre etti / kullandı (claude_code | mentis). Bir kartın var olması beceri kazanımı sayılmaz.
+# Ücretsiz kullanım koşulları resmî belgeyle doğrulanmadıysa [DOĞRULANACAK]. Bu kartlar yeni ödeme, hesap ya da veri çıkışı izni DEĞİLDİR.
+araclar:
+  - id: apify.run_actor
+    # MBS-009 v16: MENTIS'in ticari doğrulama adımı imzalı izin varsa Apify'ı KENDİSİ seçer (kaynak sayfayı açar, kod alıntıyı sayfada arar).
+    amac: herkese açık web sayfalarını ve Store Actor'larıyla yapılandırılmış veriyi harcama korumalı toplamak
+    durum: GERCEK_GOREVDE_KULLANILDI
+    kullanan: claude_code            # MENTIS kullanımı imza + dağıtım bekliyor (ops/apify/imzala.sh, ADR-144)
+    maliyet: "kullanım başı; ortak 29 USD/ay (hesap sınırı Apify'da 29). 18.11: 3 çalıştırma, uzlaştırılmış toplam 0,0131 USD (hepsi Claude Code)"
+    uygun: [belirli bağlantıların kodla açılıp iddianın sayfada aranması, fiyat sayfası doğrulaması, toplu sayfa toplama]
+    uygun_degil: [genel bilgi araştırması (A/B: kaynak kalitesi geriledi), giriş gerektiren sayfalar, kişisel veri]
+    olcum:
+      - gorev: "Gladsheim fiyat iddiaları (KRR-F1CB42C9)"
+        sonuc: "sidora.ch sayfası açıldı (HTTP 200); 1.290/2.490/4.990 CHF sayfada bulundu: 3/3 iddia kodla doğrulandı. Ödeme kanıtı yine yok."
+      - gorev: "A/B — OGR-S-A1745CCA (güven kanıtı sorusu)"
+        A: "mevcut yöntem (claude_code_research): 156.047 girdi + 12.255 çıktı belirteci; 14 alan adı, 5 birincil akademik kaynak (AEA, NBER, Cambridge, INFORMS, LSE)"
+        B: "Apify rag-web-browser arama + 5 sayfa: 0,0089 USD (uzlaştırılmış), 49 sn; süzme sonrası ≈2,4 bin belirteç; 3 kullanılabilir sayfa, hepsi genel blog, birincil kaynak 0"
+        hukum: "tek, kontrolsüz örnek (farklı sorgu): B genel araştırmada A'nın yerine geçmez görünüyor; karar için yeterli değil. C (model sorgu/bağlantı seçer → Apify toplar → yerel süzme → model sentezler) ölçülmedi"
+    guvenlik: "LIMITED_PERMISSIONS, sabit sürüm, en kötü maliyet ayrımı, anahtar Anahtar Zinciri'nde; sonuç güvenilmeyen veri"
+    son_dogrulama: 2026-11-18
+  - id: ted.search
+    amac: AB kamu alımları — ihale ilanı (ödeme niyeti) ve sözleşme verme bildirimi (gerçekleşmiş sözleşme) kanıtı
+    durum: DEGERLENDIRILDI
+    kullanan: claude_code
+    maliyet: "ücretsiz, anahtarsız (18.11: POST api.ted.europa.eu/v3/notices/search HTTP 200, 1,2 sn). Yeniden kullanım koşulu [DOĞRULANACAK]"
+    olcum:
+      - gorev: "sosyal medya yönetimi hizmetine gerçek ödeme var mı (Gladsheim belirsizliği)"
+        sonuc: "84 sözleşme verme bildirimi (can-standard); ör. 386254-2017 Londra, AB Komisyonu temsilciliği, 'social media manager', değer 99.000; 334927-2018 Strasbourg halkla ilişkiler 580.725"
+        hukum: "gerceklesmis_sozlesme türü için ücretsiz kaynak adayı. Sınırlar: 84 sonuç tam metin eşleşmesidir (konu uyumu tek tek doğrulanmadı), para birimi alanı dönmedi, alıcılar kamu kurumudur (KOBİ ödeme davranışını göstermez). İsviçre için simap.ch ayrıca değerlendirilmeli"
+    entegrasyon_yolu: "v20c: salt-okuma Action aracı api.read_query (uç nokta ted:/v3/notices/search); manifest + PERM-VENTURES-API-OKUMA kullanıcı imzası bekliyor (~/Mentis/imza-paketi-2)"
+    son_dogrulama: 2026-11-19
+  - id: api.read_query
+    # ADR-148 (v20c): gövdeli salt-okuma kamu API sorgusu, Action Gateway üzerinden. Uç nokta listesi kodda sabit (kernel/capability_factory/public_api.py).
+    amac: sorgusu POST gövdeli, anahtarsız, kamuya açık veri API'leri — OSV.dev (bağımlılık açığı), TED (AB kamu alımı), USAspending (ABD federal sözleşme ödülü)
+    durum: TEST_EDILDI
+    kullanan: claude_code            # MENTIS kullanımı: imza + dağıtım sonrası; ilk kullanım her uç nokta için bir kez onay ister (ilk kez kullanılan hedef)
+    maliyet: "ücretsiz, anahtarsız. 19.11 canlı duman (yalnız curl, MENTIS dışı): osv /v1/query 200 (34,7 KB), /v1/querybatch 200, ted /v3/notices/search 200 (22,6 KB), usaspending spending_by_award 200"
+    guvenlik: "yalnız izin listesindeki alan adı + tam yol; JSON şemalı gövde; kimlik bilgisi/çerez/özel başlık yok; kişisel veri kalıbı varsa gönderilmez; yönlendirme izlenmez; 2 MB / 20 sn; sonuç güvenilmeyen veri"
+    son_dogrulama: 2026-11-19
+  - id: frankfurter
+    amac: merkez bankası referans döviz kurları (CHF/USD/EUR/GBP fiyat karşılaştırması, maliyet muhasebesinde USD→CHF)
+    durum: DEGERLENDIRILDI
+    kullanan: claude_code
+    maliyet: "ücretsiz; anahtarsız; ticari kullanım serbest (frankfurter.dev SSS, 19.11 okundu); API kişisel veri/IP kaydetmiyor. Duman: GET api.frankfurter.dev/v2/rates?base=USD&quotes=CHF 200 (0,84212)"
+    entegrasyon_yolu: "Fetch kaynağı SRC-FRANKFURTER (yol öneki /v2/rates) + PERM-VENTURES-FETCH-FRANKFURTER: kullanıcı imzası bekliyor (~/Mentis/imza-paketi-2). İmzalanınca yönlendirici kendiliğinden ücretsiz kaynak olarak görür"
+    son_dogrulama: 2026-11-19
+  - id: jina.reader
+    amac: herhangi bir web sayfasını okunur metne çevirmek (r.jina.ai)
+    durum: ENGELLENDI
+    kullanan: claude_code
+    neden: "1) jina.ai/legal §3.6: API erişimi müşterinin yönettiği API anahtarlarıyla verilir; anahtarsız ticari kullanım açıkça izinli değil [DOĞRULANACAK]. 2) Okuyucu keyfî adresi vekil olarak açar: Fetch kaynak izin listesi (alan adı + yol öneki) fiilen atlanır ve her hedef adres üçüncü tarafa gider. Anahtarlı kullanım yeni hesap ister (onaylanmadı). Apify rag-web-browser aynı işi imzalı izinle görüyor; bu bir eleme değil, koşul doğrulanınca yeniden değerlendirilir"
+    son_dogrulama: 2026-11-19
+  - id: mcp.registry.kesif
+    # ADR-148: registry yalnız kayıt okumak için değil, MENTIS'in kendi ihtiyacına araç bulmak için (domains/core/capability_discovery.py).
+    amac: yönlendiricinin araç bulamadığı iddialardan ihtiyaç → registry araması → kodla puanlama (lisans, bakım, kimlik, veri çıkışı, maliyet) → KESFEDILDI→DEGERLENDIRILDI aday kaydı → yalnız anahtarsız/salt-okuma/uzak adaylar için bağdaştırıcı planı
+    durum: TEST_EDILDI
+    kullanan: claude_code            # MENTIS kullanımı: RTM-YETENEK-KESFI/ISLE ritimlerinin imzası + dağıtım sonrası; ihtiyaç yoksa iş açılmaz
+    guvenlik: "paket kurulmaz, uzak MCP sunucusu çağrılmaz, araç çalıştırılmaz; registry yanıtı güvenilmeyen veri; lisans ve 'free' iddiası [DOĞRULANACAK] kalır"
+    son_dogrulama: 2026-11-19
+  - id: openalex.works
+    amac: birincil akademik kaynak bulmak (öğrenme araştırmasında birincil kaynak oranını artırmak)
+    durum: DEGERLENDIRILDI
+    kullanan: claude_code
+    maliyet: "ücretsiz; anonim arama 18.11'de hız sınırında (HTTP 429), ücretsiz API anahtarı öneriliyor → kullanıcı hesabı gerekir"
+    son_dogrulama: 2026-11-18
+  - id: typesafe_jev
+    amac: kısa sınıflandırma ve ön eleme (karar modeli)
+    durum: GERCEK_GOREVDE_KULLANILDI      # MBS-009 düzeltmesi: çağrı sayısı değer kanıtı değildir; eleme doğruluğu bağımsız ölçülmedi
+    kullanan: mentis
+    olcum:
+      - gorev: "7 gün: ÇAKIŞMA/TEKRAR/ÖNELEME"
+        sonuc: "8.319 çağrı, ortalama 626–2.546 girdi belirteci; Claude/Codex'e gitmeden eleme"
+  - id: openai_codex_cli
+    amac: web gerektirmeyen yazma, sınıflandırma, taslak (Claude payını korur)
+    durum: GERCEK_GOREVDE_KULLANILDI      # MBS-009 düzeltmesi: değer (kalite/başarı) bağımsız ölçülmedi; yalnız kullanım sayısı vardı
+    kullanan: mentis
+    olcum:
+      - gorev: "7 gün"
+        sonuc: "322 çağrı (ÇALIŞMA 180, SINAMA 69, BECERİ 62, KAŞİF 11); v15 sınıflandırma ve soru taslağı adımları da Codex'e yönlendirildi"
+adaylar_kesfedildi:
+  # Durum KESFEDILDI: belge ve koşul doğrulaması yapılmadı. Önceliklendirme ölçülen darboğaza göre (öğrenme araştırması Claude payının en büyük tüketicisi):
+  - {id: simap.ch, amac: "İsviçre kamu ihaleleri (CH pazarı için gerçek alım kanıtı)", oncelik: 1}
+  - {id: opendata.swiss, amac: "İsviçre açık veri kataloğu", oncelik: 2}
+  - {id: semantic_scholar, amac: "birincil akademik kaynak (OpenAlex alternatifi)", oncelik: 2}
+  - {id: crossref, amac: "DOI ve yayın üst verisi doğrulama", oncelik: 3}
+  - {id: osv.dev, amac: "bağımlılık güvenlik açığı denetimi (otonom mühendislik)", oncelik: 2}
+  - {id: gdelt, amac: "küresel haber/olay akışı", oncelik: 3}
+  - {id: eurostat, amac: "AB istatistik", oncelik: 3}
+  - {id: wikidata, amac: "varlık/şirket temel bilgisi", oncelik: 3}

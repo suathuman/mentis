@@ -1,0 +1,43 @@
+schema_version: 2
+version: 2
+issuer: USER
+subject:
+  domain: CORE
+  roles:
+  - sample_agent
+  goal_ids:
+  - GOAL-CORE
+actions_denied:
+- send_message
+- publish
+- contract_sign
+- transfer_money
+- delete_account
+- change_permissions
+validity:
+  from: '2026-11-11T12:47:41Z'
+  until: '2026-11-18T12:48:41Z'
+  revocable: true
+  require_recheck: true
+audit:
+  redact_secrets: true
+  log_decision: true
+permission_id: PERM-CORE-ARSIV-ALINTI
+resource:
+  provider: mentis_archive
+  account_ref: local_archive
+  resource_types:
+  - archive
+  targets:
+  - archive:*
+actions_allowed:
+- archive_excerpt
+data:
+  maximum_sensitivity: CONFIDENTIAL
+  purpose: core_profil
+  external_transfer: false
+limits:
+  calls_per_day: 40
+  total_cost_chf: 0
+  concurrency: 2
+  auto_risk_ceiling: R2

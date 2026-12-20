@@ -1,0 +1,43 @@
+schema_version: 2
+permission_id: PERM-VENTURES-MODEL-ARASTIRMA
+version: 1
+issuer: USER
+subject:
+  domain: VENTURES
+  roles:
+  - sample_agent
+  goal_ids:
+  - GOAL-VENTURES-PROFIT
+resource:
+  provider: claude_code_research
+  account_ref: claude_code_local
+  resource_types:
+  - model
+  targets:
+  - model:*
+actions_allowed:
+- model_call
+actions_denied:
+- send_message
+- publish
+- contract_sign
+- transfer_money
+- delete_account
+- change_permissions
+data:
+  maximum_sensitivity: PUBLIC
+  purpose: ventures_arastirma
+  external_transfer: true
+limits:
+  calls_per_day: 15
+  total_cost_chf: 15
+  concurrency: 1
+  auto_risk_ceiling: R2
+validity:
+  from: '2026-11-11T21:19:21Z'
+  until: '2026-11-25T21:20:21Z'
+  revocable: true
+  require_recheck: true
+audit:
+  redact_secrets: true
+  log_decision: true

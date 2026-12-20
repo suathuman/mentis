@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MENTIS — Zihin</title>
+<style>
+:root{--bg:#05080f;--panel:rgba(12,18,32,.72);--line:rgba(140,200,255,.14);--ink:#e6f1ff;--muted:#8aa0bd;--cy:#5fd4ff;--ok:#5fe0a0;--act:#ffc266}
+*{box-sizing:border-box} html,body{margin:0;background:radial-gradient(ellipse at 50% -10%,rgba(40,80,150,.22),transparent 60%),var(--bg);color:var(--ink);font:14.5px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:12px 20px;background:rgba(5,8,15,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header b{font-size:12px;letter-spacing:.42em;font-weight:600} header span{color:var(--muted);font-size:12.5px;flex:1}
+header a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:6px 12px;border:1px solid var(--line);border-radius:999px} header a:hover{color:var(--ink);border-color:var(--cy)}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok);animation:p 2s infinite} @keyframes p{50%{opacity:.35}}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 70px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+section{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px 18px} section.wide{grid-column:1/-1}
+h2{font-size:11px;letter-spacing:.26em;color:#9fb6d3;font-weight:600;margin:0 0 10px;text-transform:uppercase}
+.item{padding:8px 0;border-top:1px solid rgba(140,200,255,.08)} .item:first-of-type{border-top:0}
+.t{color:#fff} .m{color:var(--muted);font-size:12.5px} .chip{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:6px;color:var(--muted)}
+.big{font-size:16px;color:#fff} .ph{color:#06121f;background:var(--cy);border:0;font-weight:600} .empty{color:var(--muted)}
+</style></head><body>
+<header><span class="pulse" aria-hidden="true"></span><b>MENTIS</b><span id="sub">zihin · canlı</span><a href="/fikir">Fikir ekle</a><a href="/rapor">Raporlar</a><a href="/universe">Evren</a></header>
+<main id="m"><section class="wide empty">yükleniyor…</section></main>
+<script>
+function el(t,a,...k){const e=document.createElement(t);for(const x in (a||{}))e.setAttribute(x,a[x]);for(const c of k){if(c==null||c==="")continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+const sec=(title,items,wide)=>el("section",wide?{class:"wide"}:{},el("h2",{},title),...(items.length?items:[el("div",{class:"empty"},"şu an yok")]));
+const it=(...k)=>el("div",{class:"item"},...k);
+async function load(){try{const d=await fetch("/api/zihin",{cache:"no-store"}).then(r=>r.json());
+ document.getElementById("sub").textContent="zihin · canlı · "+d.zaman+" · "+d.sayilar.ilke+" ilke, "+d.sayilar.yontem+" yöntem, "+d.sayilar.beceri+" beceri";
+ const f=d.odak[0];
+ const S=[
+  sec("Şu an ne yapıyor",d.su_an.map(x=>it(el("div",{class:"t"},x.ne),el("div",{class:"m"},el("span",{class:"chip"},x.kim),x.ayrinti)))
+     .concat([it(el("div",{class:"m"},"Sırada: "+Object.entries(d.sirada).map(([k,v])=>v+" × "+k).join(" · ")))]),true),
+  sec("Kendi odağı — şu an en değerli iş",f?[it(el("div",{class:"m"},el("span",{class:"chip ph"},"evre: "+f.evre),f.ne_zaman)),
+     ...f.en_degerli.map(x=>it(el("div",{class:"big"},"→ "+x))),it(el("div",{class:"m"},"Bırakılacak: "+f.birakilacak)),it(el("div",{class:"m"},"Neden: "+f.neden)),
+     it(el("div",{class:"m"},"Ölçüt: "+f.olcut)),it(el("div",{class:"m"},"Önceki odağa ne oldu: "+f.onceki_odaga_ne_oldu)),
+     it(el("div",{class:"m"},d.odak_etkisi?("Kuyruğa etkisi: koşu başına en çok "+d.odak_etkisi.not_tavani+" çalışma notu · öğrenme ×"+d.odak_etkisi.ogrenme_carpani+" · yeni kaynak dalgası "+(d.odak_etkisi.yeni_dalga?"açık":"kapalı")+(d.odak_etkisi.yalniz_girisim_sorulari?" · yalnız girişim soruları":"")):"Kuyruğa etkisi: odak 36 saatten eski, üretim sınırlanmıyor"))]:[],true),
+  sec("En son öğrendikleri",d.son_ogrendikleri.map(x=>it(el("div",{class:"t"},x.kural),el("div",{class:"m"},el("span",{class:"chip"},x.alan),el("span",{class:"chip"},x.guc),x.ne_zaman)))),
+  sec("En son çıkardığı yöntemler",d.son_yontemler.map(x=>it(el("div",{class:"t"},x.baslik),el("div",{class:"m"},x.yontem)))),
+  sec("Kendine sorduğu sorular",d.kendine_sorulari.map(x=>it(el("div",{class:"t"},x.soru),el("div",{class:"m"},"Neden: "+x.neden)))),
+  sec("Planladıkları (gelişim önerileri)",d.planlari.map(x=>it(el("div",{class:"t"},x.baslik),el("div",{class:"m"},"İlk adım: "+x.ilk_adim),x.senden_gereken?el("div",{class:"m"},"Senden: "+x.senden_gereken):null))),
+  sec("Kararları",d.kararlari.map(x=>it(el("div",{class:"t"},x.baslik),el("div",{class:"m"},el("span",{class:"chip"},x.durum),"Seçilen: "+x.secilen),x.ders?el("div",{class:"m"},"Ders: "+x.ders):null))),
+  sec("Becerileri",d.becerileri.map(x=>it(el("div",{class:"t"},x.baslik),el("div",{class:"m"},x.durum)))),
+  sec("Akıl hocasına bıraktığı sorular",d.akil_hocasina.map(x=>it(el("div",{class:"t"},x.konu),el("div",{class:"m"},x.soru)))),
+  sec("Son öğrenme koşuları",d["son_koşular"].map(x=>it(el("div",{class:"m"},x.ne_zaman+" — "+x.ozet))),true)];
+ document.getElementById("m").replaceChildren(...S);
+}catch(e){document.getElementById("sub").textContent="bağlantı yok";}}
+load();setInterval(load,15000);
+</script></body></html>

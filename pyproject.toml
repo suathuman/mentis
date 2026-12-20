@@ -1,0 +1,44 @@
+[project]
+name = "mentis"
+version = "0.1.0"
+description = "MENTIS Faz 1 — yürüyen iskelet (Mac-tek)"
+requires-python = ">=3.14"
+dependencies = [
+    "PyYAML>=6",
+    "jsonschema>=4.18",
+    "rfc8785>=0.1.4",
+    "cryptography>=45",
+    "pypdf>=7.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "playwright>=1.65.0",
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+tmp_path_retention_count = 3          # 1 iken yeni oturum, hâlâ koşan önceki oturumun klasörünü siliyordu (14.11: 19 test FileNotFoundError). Yalnız başarısızlar tutulduğu için disk küçük kalır (ADR-107)
+tmp_path_retention_policy = "failed"
+markers = ["manual: elle tatbikat gerektirir; otomatik koşuda atlanır"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py314"
+extend-exclude = ["contracts", "docs", "tools/check_spec.py", "tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["E501", "E731", "S101", "S606", "S603", "S607", "S311", "S608"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S108", "S310"]
+"ops/sinav/*_test.py" = ["S105", "S106"]   # sınav testlerindeki sahte imza anahtarı ve bozuk token kasıtlıdır; test dosyası değiştirilmez (özeti kanıtta kayıtlı)
+"tools/*" = ["E501", "E701", "E702", "S", "B", "UP", "I"]

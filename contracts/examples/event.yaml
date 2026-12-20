@@ -1,0 +1,22 @@
+schema_version: 1
+event_id: EVT-EXAMPLE-001
+type: payment.received
+occurred_at: "2026-11-10T12:00:00Z"
+recorded_at: "2026-11-10T12:00:00Z"
+producer: finance_payment_adapter
+subject_entity: {type: payment, id: PAY-EXAMPLE}
+aggregate_version: 7
+correlation_id: TRACE-EXAMPLE
+causation_id: EVT-CAUSE-EXAMPLE
+refs:
+  domain: VENTURES
+  tenant_id: TENANT-EXAMPLE
+  project_id: VEN-EXAMPLE
+  goal_id: GOAL-VENTURES-PROFIT
+  task_id: TASK-EXAMPLE
+  action_id: null
+classification: CONFIDENTIAL
+payload_ref: encrypted_finance_event_reference
+source_provenance: {source: authorized_provider, provider_event_id: PROVIDER-EVT-EXAMPLE}
+verification_status: VERIFIED
+retention_policy: FINANCE_STATUTORY     # süre O-26'da belirlenir

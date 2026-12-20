@@ -1,0 +1,12 @@
+# Ritim kaydı (ADR-074, ADR-085: sürekli döngü).
+rhythm_id: RTM-OGRENME-GUNLUK
+version: 2
+goal_id: GOAL-VENTURES-PROFIT
+domain: VENTURES
+purpose: 'Sürekli öğrenme: her saat müfredattaki ve sistemin kendi eklediği sıradaki soruları web''de araştırıp kaynaklı rapor yazmak.'
+cadence:
+  every: interval
+  minutes: 60
+generator: ogrenme_gunluk
+max_cost_rappen_per_run: 60
+enabled: true

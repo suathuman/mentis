@@ -1,0 +1,13 @@
+# Ritim kaydı (ADR-074, ADR-085: sürekli döngü).
+rhythm_id: RTM-GIRISIM-ISLE
+version: 2
+goal_id: GOAL-CORE
+domain: CORE
+purpose: Girişim önerisi çıktısını denetleyip portföye ve müfredata kaydetmek; yerel işlem, model ve harcama yok.
+cadence:
+  every: daily
+  not_before_hour: 0
+generator: girisim_isle
+max_cost_rappen_per_run: 0
+enabled: true
+after: RTM-GIRISIM-HAFTALIK

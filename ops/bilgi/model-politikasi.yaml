@@ -1,0 +1,12 @@
+# Model politikası (ADR-089): hangi iş türünde hangi model kullanılır ve neden. İlke: kalite önce gelir; para, kaliteyi düşürmeden
+# kısılabildiği yerde kısılır. Bu dosya öz değişim hattının izinli kapsamındadır: sistem ölçüm sonuçlarına göre kendi politikasını
+# değiştirmeyi önerebilir ve hat (testler + geri alma) üzerinden uygulayabilir.
+schema: model-politikasi/1
+version: 1
+kinds:
+  dusunme:      {model: claude-opus-5-5,   why: "Strateji, öz değerlendirme ve girişim önerisi: hata pahalı, denetleyen test yok; en güçlü model."}
+  arastirma:    {model: claude-sonnet-5-5, why: "Web araştırması: iş arama, okuma ve derlemedir; doğruluk ayrıca denetleniyor (70–87,5). Düşerse üst modele alınır."}
+  derin_arastirma: {model: claude-opus-5-5, why: "Bir girişimin kaderini belirleyen pazar soruları: yanlış sonuç pahalı; en güçlü model."}
+  calisma_ara:  {model: claude-sonnet-5-5, why: "Çalışma notlarının ara sentezi: derleme ve birleştirme işidir; derin düşünme büyük sentezde yapılır. Maliyet hesabı (ADR-094): en güçlü modele göre yarı fiyat, kalite kaybı beklenmez."}
+  dogruluk:     {model: claude-sonnet-5-5, why: "İddia–sayfa karşılaştırması: dar ve tanımlı iş."}
+  teslimat:     {ladder: [claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5], why: "Kabul testi olan iş: kaliteyi test güvenceler; ucuzdan başlanır, test geçmezse üst modele çıkılır."}

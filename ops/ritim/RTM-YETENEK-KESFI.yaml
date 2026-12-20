@@ -1,0 +1,12 @@
+# Ritim kaydı (ADR-148). Kullanıcının imzalı kontrol değişikliğiyle kaydedilir: bash ~/Mentis/imza-paketi-2/imzala.sh
+rhythm_id: RTM-YETENEK-KESFI
+version: 1
+goal_id: GOAL-VENTURES-PROFIT
+domain: VENTURES
+purpose: 'Araç yönlendiricinin araç bulamadığı iddialardan ihtiyaç çıkarıp MCP Registry kayıtlarında aday aramak; yalnız salt-okuma Fetch, model, kurulum ve harcama yok; ihtiyaç yoksa iş yok.'
+cadence:
+  every: daily
+  not_before_hour: 9
+generator: yetenek_kesfi
+max_cost_rappen_per_run: 0
+enabled: true

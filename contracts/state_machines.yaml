@@ -1,0 +1,56 @@
+# İzinli durum geçişleri — TEK KAYNAK [TASARIM]. Burada olmayan geçiş reddedilir.
+# Durum adları required_fields.yaml → enums ile aynı olmak zorundadır (check_spec denetler).
+task:
+  initial: CREATED
+  terminal: [COMPLETED, FAILED, CANCELLED]
+  transitions:
+    CREATED: [PLANNED, CANCELLED]
+    PLANNED: [READY, BLOCKED_DEPENDENCY, WAITING_APPROVAL, CANCELLED]
+    READY: [RUNNING, BLOCKED_DEPENDENCY, BLOCKED_ENVIRONMENT, PAUSED, CANCELLED]
+    RUNNING: [VERIFYING, WAITING_APPROVAL, WAITING_EXTERNAL, BLOCKED_DEPENDENCY, BLOCKED_ENVIRONMENT,
+              PAUSED, RECOVERING, RECONCILING, PARTIAL, FAILED, CANCELLED]
+    VERIFYING: [COMPLETED, REWORK, PARTIAL, FAILED]      # COMPLETED yalnızca kayıtlı kanıtla
+    REWORK: [READY, CANCELLED]
+    WAITING_APPROVAL: [READY, PLANNED, CANCELLED]        # red → yeniden planla veya iptal
+    WAITING_EXTERNAL: [RUNNING, RECONCILING, PAUSED, FAILED, CANCELLED]
+    BLOCKED_DEPENDENCY: [READY, FAILED, CANCELLED]
+    BLOCKED_ENVIRONMENT: [READY, RECOVERING, CANCELLED]
+    PAUSED: [READY, CANCELLED]
+    RECOVERING: [READY, RECONCILING, FAILED]
+    RECONCILING: [RUNNING, VERIFYING, PARTIAL, FAILED]
+    PARTIAL: [REWORK, FAILED, CANCELLED]
+  rules:
+    - "Her geçiş state_version'ı bir artırır ve bir olay üretir."
+    - "RUNNING durumuna yalnızca geçerli lease sahibi geçirebilir."
+    - "Bilinmeyen dış sonuç varken VERIFYING veya COMPLETED'a geçilemez; önce RECONCILING."
+action:
+  initial: PROPOSED
+  terminal: [FINALIZED, DENIED, CANCELLED, EXPIRED, COMPENSATED]
+  transitions:
+    PROPOSED: [VALIDATED, DENIED, CANCELLED]
+    VALIDATED: [AUTHORIZED, WAITING_APPROVAL, DENIED]
+    WAITING_APPROVAL: [AUTHORIZED, DENIED, EXPIRED, CANCELLED]
+    AUTHORIZED: [RESERVED, PAUSED, DENIED, CANCELLED]    # gönderim öncesi yeniden denetimde izin iptal edildiyse DENIED
+    RESERVED: [DISPATCHED, PAUSED, DENIED, CANCELLED]
+    PAUSED: [VALIDATED, CANCELLED]                       # devam etmek için baştan doğrulama
+    DISPATCHED: [SUCCEEDED, FAILED, UNKNOWN]
+    SUCCEEDED: [RECONCILED]
+    FAILED: [RECONCILED]
+    UNKNOWN: [RECONCILED]                                # kör tekrar yok
+    RECONCILED: [FINALIZED, COMPENSATION_PENDING]
+    COMPENSATION_PENDING: [COMPENSATED]
+  rules:
+    - "DISPATCHED sonrası hiçbir durumdan gönderim öncesi duruma dönülmez."
+    - "UNKNOWN durumundaki eylem aynı idempotency anahtarıyla yeniden gönderilmez; önce sağlayıcı sorgulanır."
+    - "Yeniden deneme gerekiyorsa RECONCILED sonrası aynı mantıksal anahtarla yeni bir eylem kaydı açılır."
+model_call:                                              # Model Gateway çağrısı (Faz 2, G17)
+  initial: PROPOSED
+  terminal: [SUCCEEDED, FAILED, UNKNOWN, DENIED, EXPIRED, CANCELLED]
+  transitions:
+    PROPOSED: [AUTHORIZED, WAITING_APPROVAL, DENIED]
+    WAITING_APPROVAL: [AUTHORIZED, DENIED, EXPIRED, CANCELLED]
+    AUTHORIZED: [DISPATCHED, DENIED, CANCELLED]
+    DISPATCHED: [SUCCEEDED, FAILED, UNKNOWN]
+  rules:
+    - "DISPATCHED kaydı yazılmadan sağlayıcı çağrılmaz."
+    - "UNKNOWN: yanıt kayboldu; maliyet gerçekleşmiş sayılır. Yeniden deneme yeni çağrı kaydıdır."

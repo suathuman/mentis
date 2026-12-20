@@ -1,0 +1,32 @@
+schema_version: 1
+source_id: SRC-UK-CF
+version: 1
+name: UK Contracts Finder (resmî kamu alım ilanları, OCDS)
+official_url: https://www.contractsfinder.service.gov.uk/apidocumentation
+category: OFFICIAL_TENDER
+official: true
+scheme: https
+allowed_hosts:
+- www.contractsfinder.service.gov.uk
+path_prefixes:
+- /Published/Notices/OCDS/Search
+auth_mode: NONE
+usage_terms_ref: 'contractsfinder.service.gov.uk API belgesi, 11.11.2026''da okundu:
+  GET, en çok 100 kayıt; 403 dönerse 5 dakika beklenir; veri Open Government Licence
+  v3.0 ile yayımlanır (kaynak belirtilerek yeniden kullanılabilir)'
+personal_data_basis: PUBLIC_REGISTER
+rate_limit_per_minute: 4
+cost_model:
+  unit: per_request
+  estimate_chf: 0
+retention_allowed: true
+redistribution_allowed: true
+reliability: HIGH
+independence_group: GROUP-UK-GOV
+owner_scope:
+  domain: VENTURES
+  project_id: null
+result_data_class: PUBLIC
+last_verified_at: '2026-11-11T16:08:48Z'
+next_review_at: '2026-12-11T16:08:48Z'
+status: APPROVED_FOR_SCOPE

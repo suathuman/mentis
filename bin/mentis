@@ -1,0 +1,4 @@
+#!/bin/sh
+# MENTIS komut satırı. Depo kökünden bağımsız çalışır.
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec "$ROOT/.venv/bin/python" -m apps.cli.main "$@"

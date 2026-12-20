@@ -1,0 +1,14 @@
+# GEÇERSİZ fixture — reddedilmeli. Neden: en az bir model ve sabitlenmiş sürüm
+schema_version: 1
+provider_id: example_provider
+version: 1
+name: "Örnek model sağlayıcısı"
+endpoint_host: api.example-provider.invalid
+account_ref: model_account_alias          # Permission.resource.account_ref ile eşleşir
+region: PENDING_PROVIDER_CHECK
+data_processing_terms_ref: PENDING_PROVIDER_CHECK    # veri işleme koşulları okunmadan CONFIDENTIAL gönderilmez (O-17)
+allowed_data_classes: [PUBLIC, INTERNAL]  # RESTRICTED hiçbir sağlayıcıya gitmez; CONFIDENTIAL ayrıca egress_matrix'te adıyla yazılmalı
+models: []
+priority: 0
+status: ACTIVE
+last_verified_at: null

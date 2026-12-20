@@ -1,0 +1,141 @@
+schema_version: 1
+task_id: TASK-TESLIMAT-KISILER-001
+parent_task_id: null
+goal_id: GOAL-VENTURES-PROFIT
+project_id: VEN-TESLIMAT
+owner_domain: VENTURES
+objective: 'Teslimat kanıtı: müşteri listesi tekilleştirme (model basamağı: önce Haiku,
+  geçmezse Sonnet, sonra Opus)'
+inputs:
+  delivery:
+    spec: 'solution.py adlı tek bir Python modülü yaz. Standart kütüphane dışında
+      bağımlılık kullanma.
+
+
+      İşlev: dedupe_contacts(rows: list[dict]) -> list[dict]
+
+
+      Bir müşteri listesindeki yinelenen kişileri birleştirir. Her satır: {"name":
+      str, "email": str, "phone": str}; alanlar boş dize olabilir ya da hiç bulunmayabilir
+      (boş sayılır).
+
+      Normalleştirme: e-posta baştaki/sondaki boşluklar atılıp küçük harfe çevrilir.
+      Telefonda rakam dışındaki her şey atılır; baştaki "00" atılır; sonra baştaki
+      tek "0" atılır ve başına "90" eklenir (Türkiye yerel yazımı); 10 haneli ve "5"
+      ile başlayan numaranın başına "90" eklenir. Sonuç rakam dizisidir (örn. "0532
+      111 22 33", "+90 532 111 22 33", "5321112233" → "905321112233").
+
+      İki satır, normalleştirilmiş e-postaları aynı ve boş değilse YA DA normalleştirilmiş
+      telefonları aynı ve boş değilse aynı kişidir. Bu ilişki geçişlidir (A~B ve B~C
+      ise üçü tek kişidir).
+
+      Birleştirme: grubun satırları girdi sırasına göre gezilir; her alan için ilk
+      boş olmayan değer alınır (name olduğu gibi ama baştaki/sondaki boşluk atılmış;
+      email ve phone normalleştirilmiş biçimde). Ek alan "sources": gruptaki satır
+      sayısı (int).
+
+      Hem e-postası hem telefonu boş olan satırlar birleştirilmez; her biri ayrı kişi
+      olarak kalır.
+
+      Çıktı sırası: her grubun girdideki İLK satırının sırasına göre.
+
+
+      Yanıtında yalnızca tek bir ```python kod bloğu olsun; açıklama yazma.'
+    acceptance_tests: "from solution import dedupe_contacts\n\ndef test_merge_by_email_case_and_space():\n\
+      \    out = dedupe_contacts([{\"name\": \"Ayşe\", \"email\": \" AYSE@Example.com\
+      \ \", \"phone\": \"\"}, {\"name\": \"\", \"email\": \"ayse@example.com\", \"\
+      phone\": \"0532 111 22 33\"}])\n    assert out == [{\"name\": \"Ayşe\", \"email\"\
+      : \"ayse@example.com\", \"phone\": \"905321112233\", \"sources\": 2}]\n\ndef\
+      \ test_phone_normalisation_variants():\n    rows = [{\"name\": \"A\", \"phone\"\
+      : \"0532 111 22 33\"}, {\"name\": \"B\", \"phone\": \"+90 (532) 111-22-33\"\
+      }, {\"name\": \"C\", \"phone\": \"5321112233\"}, {\"name\": \"D\", \"phone\"\
+      : \"0090 532 1112233\"}]\n    out = dedupe_contacts(rows)\n    assert len(out)\
+      \ == 1 and out[0][\"phone\"] == \"905321112233\" and out[0][\"name\"] == \"\
+      A\" and out[0][\"sources\"] == 4 and out[0][\"email\"] == \"\"\n\ndef test_transitive_merge():\n\
+      \    rows = [{\"name\": \"X\", \"email\": \"x@a.com\", \"phone\": \"\"}, {\"\
+      name\": \"Y\", \"email\": \"y@b.com\", \"phone\": \"05001112233\"}, {\"name\"\
+      : \"Z\", \"email\": \"x@a.com\", \"phone\": \"0500 111 22 33\"}]\n    out =\
+      \ dedupe_contacts(rows)\n    assert len(out) == 1 and out[0][\"sources\"] ==\
+      \ 3 and out[0][\"email\"] == \"x@a.com\" and out[0][\"phone\"] == \"905001112233\"\
+      \ and out[0][\"name\"] == \"X\"\n\ndef test_empty_keys_never_merge_and_order():\n\
+      \    rows = [{\"name\": \"Bilinmeyen 1\"}, {\"name\": \"K\", \"email\": \"k@k.com\"\
+      }, {\"name\": \"Bilinmeyen 2\", \"email\": \"\", \"phone\": \"\"}, {\"name\"\
+      : \" K2 \", \"email\": \"K@K.COM\"}]\n    out = dedupe_contacts(rows)\n    assert\
+      \ [o[\"name\"] for o in out] == [\"Bilinmeyen 1\", \"K\", \"Bilinmeyen 2\"]\
+      \ and [o[\"sources\"] for o in out] == [1, 2, 1]\n\ndef test_empty_input_and_foreign_number_untouched():\n\
+      \    assert dedupe_contacts([]) == []\n    assert dedupe_contacts([{\"name\"\
+      : \"CH\", \"phone\": \"+41 79 123 45 67\"}])[0][\"phone\"] == \"41791234567\"\
+      \n"
+    skill_areas:
+    - data
+    - automation
+    - backend
+  plan:
+  - op: compute
+    steps: 1
+    step_ms: 10
+  - op: deliver
+    key: kisiler
+    purpose: ventures_teslimat
+    instruction: 'solution.py adlı tek bir Python modülü yaz. Standart kütüphane dışında
+      bağımlılık kullanma.
+
+
+      İşlev: dedupe_contacts(rows: list[dict]) -> list[dict]
+
+
+      Bir müşteri listesindeki yinelenen kişileri birleştirir. Her satır: {"name":
+      str, "email": str, "phone": str}; alanlar boş dize olabilir ya da hiç bulunmayabilir
+      (boş sayılır).
+
+      Normalleştirme: e-posta baştaki/sondaki boşluklar atılıp küçük harfe çevrilir.
+      Telefonda rakam dışındaki her şey atılır; baştaki "00" atılır; sonra baştaki
+      tek "0" atılır ve başına "90" eklenir (Türkiye yerel yazımı); 10 haneli ve "5"
+      ile başlayan numaranın başına "90" eklenir. Sonuç rakam dizisidir (örn. "0532
+      111 22 33", "+90 532 111 22 33", "5321112233" → "905321112233").
+
+      İki satır, normalleştirilmiş e-postaları aynı ve boş değilse YA DA normalleştirilmiş
+      telefonları aynı ve boş değilse aynı kişidir. Bu ilişki geçişlidir (A~B ve B~C
+      ise üçü tek kişidir).
+
+      Birleştirme: grubun satırları girdi sırasına göre gezilir; her alan için ilk
+      boş olmayan değer alınır (name olduğu gibi ama baştaki/sondaki boşluk atılmış;
+      email ve phone normalleştirilmiş biçimde). Ek alan "sources": gruptaki satır
+      sayısı (int).
+
+      Hem e-postası hem telefonu boş olan satırlar birleştirilmez; her biri ayrı kişi
+      olarak kalır.
+
+      Çıktı sırası: her grubun girdideki İLK satırının sırasına göre.
+
+
+      Yanıtında yalnızca tek bir ```python kod bloğu olsun; açıklama yazma.'
+    max_attempts: 3
+    max_output_tokens: 3000
+    provider_id: claude_code_cli
+    model_ladder:
+    - claude-haiku-5-5
+    - claude-sonnet-5-5
+    - claude-opus-5-5
+    as: teslim
+required_capabilities:
+- sample_steps
+- model_call
+requested_effects:
+- model_call
+external_communication: false
+dependencies:
+  task_ids: []
+  mode: ALL_REQUIRED
+success_criteria:
+  evaluator: sample_steps_evaluator
+  rule: hesap özeti yeniden hesaplanır
+evidence_required:
+- result_artifact
+resource_policy_ref: VENTURES-TESLIMAT
+time_limit: bounded
+retry_policy: RECONCILE_BEFORE_RETRY
+checkpoint_required: true
+authority_location: MAC
+state: CREATED
+state_version: 1

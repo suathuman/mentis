@@ -1,0 +1,15 @@
+schema_version: 2
+tool_id: api.read_query
+version: 1
+owner: kernel/capability_factory
+provider: public_api
+permission_action: read_query          # salt-okuma sorgu (gövdeli GET eşdeğeri); dış iletişim, yayın, hesap, ödeme DEĞİL
+effect_class: READ
+external: true
+reversibility: REVERSIBLE              # okuma: dış dünyada hiçbir durum değişmez
+max_data_class: PUBLIC                 # sorgu gövdesi dışarı çıkan veridir: yalnız PUBLIC
+target_types: [public_api_endpoint]
+cost_model: {unit: per_call, estimate_chf: 0}
+idempotency_support: NATURAL           # aynı sorgu dış durumu değiştirmez
+reconcile_method: result_file_exists
+default_risk_floor: R1

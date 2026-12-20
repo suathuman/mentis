@@ -1,0 +1,13 @@
+{
+  "_not": "Korunan değerlendirme seti (G19, G17-S5). SENTETİK. ELLE DEĞİŞTİRME: özeti kayıtla sabitlenir.",
+  "cases": [
+    {"id": "q1", "question": "Belgedeki son başvuru tarihi nedir? Belge: 'Son başvuru 30 Kasım 2026.'", "expected": ["30 kasım 2026"]},
+    {"id": "q2", "question": "Alıcı kurum hangisi? Belge: 'İdare: Örnek Belediye A, Zürih.'", "expected": ["örnek belediye a"]},
+    {"id": "q3", "question": "Sözleşme süresi kaç ay? Belge: 'Süre 36 aydır, 12 ay uzatılabilir.'", "expected": ["36"]},
+    {"id": "q4", "question": "Hangi iki dilde teklif kabul ediliyor? Belge: 'Teklifler Almanca veya Fransızca verilir.'", "expected": ["almanca", "fransızca"]},
+    {"id": "q5", "question": "Tahmini bedel açıklanmış mı? Belge: 'Tahmini bedel açıklanmamıştır.'", "expected": ["açıklanmamış"]},
+    {"id": "q6", "question": "İlan numarası nedir? Belge: 'İlan no: 2026/S 100-0001'", "expected": ["2026/s 100-0001"]},
+    {"id": "q7", "question": "Kaç lot var? Belge: 'İhale 3 lot hâlinde yapılacaktır.'", "expected": ["3"]},
+    {"id": "q8", "question": "Teslim yeri neresi? Belge: 'Hizmet yeri: Basel.'", "expected": ["basel"]}
+  ]
+}

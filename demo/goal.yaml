@@ -1,0 +1,41 @@
+# Yalnızca gösterim/test ortamı içindir.
+schema_version: 1
+goal_id: GOAL-CORE-DEMO
+version: 1
+created_at: '2026-11-11T19:30:00+01:00'
+owner: USER
+domain: CORE
+objective: Gösterim ve test hedefi (gerçek kurulumda kaydedilmez)
+protected: PENDING_USER_CONFIRMATION
+priority_class: PENDING_USER_CONFIRMATION
+desired_outcomes:
+  metric: demo
+  targets: {}
+leading_indicators:
+- demo
+guardrail_metrics:
+- guardian_policy
+- legal_and_data_compliance
+- authorization_spend_caps
+constraints:
+  no_guaranteed_income_claims: true
+time_horizons:
+- PAST
+- NOW
+- NEAR_FUTURE
+- LONG_TERM
+deadline: null
+resource_envelope:
+  monthly_total_spend_chf:
+    min: 0
+    max: 300
+    scope: ALL_INCLUSIVE_SHARED_ROOT
+dependencies: []
+evidence_policy: test
+stop_conditions:
+- guardian_global_stop
+- monthly_total_spend_cap_reached
+review_policy:
+  cadence: per_phase
+  on_miss: diagnose_and_propose_revision_never_silently_lower
+status: ACTIVE

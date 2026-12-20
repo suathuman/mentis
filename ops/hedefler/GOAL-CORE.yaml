@@ -1,0 +1,43 @@
+# Hedef kaydı. Amaç cümlesi docs/01 §1.2'deki [KARAR] metnidir; korunmuşluk ve öncelik kullanıcı kararını bekler (O-25).
+schema_version: 1
+goal_id: GOAL-CORE
+version: 1
+created_at: '2026-11-11T19:30:00+01:00'
+owner: USER
+domain: CORE
+objective: Kullanıcının kişisel hedef, plan, proje, zaman ve izinli hesaplarını yönet;
+  gerekirse işleri gerçekleştir
+protected: PENDING_USER_CONFIRMATION
+priority_class: PENDING_USER_CONFIRMATION
+desired_outcomes:
+  metric: user_accepted_outcomes
+  targets: {}
+leading_indicators:
+- tasks_completed_with_evidence
+- user_acceptance_rate
+guardrail_metrics:
+- guardian_policy
+- legal_and_data_compliance
+- authorization_spend_caps
+constraints:
+  no_guaranteed_income_claims: true
+time_horizons:
+- PAST
+- NOW
+- NEAR_FUTURE
+- LONG_TERM
+deadline: null
+resource_envelope:
+  monthly_total_spend_chf:
+    min: 0
+    max: 300
+    scope: ALL_INCLUSIVE_SHARED_ROOT
+dependencies: []
+evidence_policy: Kanıtla tamamlanmış görev ve kayıtlı kullanıcı kabulü
+stop_conditions:
+- guardian_global_stop
+- monthly_total_spend_cap_reached
+review_policy:
+  cadence: per_phase
+  on_miss: diagnose_and_propose_revision_never_silently_lower
+status: ACTIVE

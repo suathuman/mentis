@@ -1,0 +1,13 @@
+schema_version: 1
+tool_id: email.send
+version: 1
+owner: integrations/official-apis
+effect_class: EXTERNAL_COMMUNICATION   # READ | INTERNAL_WRITE | EXTERNAL_COMMUNICATION | FINANCIAL | DESTRUCTIVE | PERMISSION_CHANGE
+external: true
+reversibility: NON_REVERSIBLE
+max_data_class: CONFIDENTIAL
+target_types: [authorized_contact]
+cost_model: {unit: per_message, estimate_chf: PENDING_PROVIDER_CHECK}
+idempotency_support: NONE              # sağlayıcı anahtarı yoksa mutabakat zorunlu
+reconcile_method: query_sent_items_by_action_id
+default_risk_floor: R3

@@ -1,0 +1,23 @@
+# TASLAK — kayıtlı DEĞİL, etkin DEĞİL. Amaç: ABD işletmelerinin sektör bazında YZ/yazılım kullanımı (BTOS) ve hizmet geliri (pazar yapısı; ödeme kanıtı değildir).
+schema_version: 1
+source_id: SRC-US-CENSUS
+version: 1
+name: US Census Bureau Data API
+official_url: https://www.census.gov/data/developers.html
+category: MARKET_DATA
+official: true
+scheme: https
+allowed_hosts: [api.census.gov]
+path_prefixes: [/data/]
+auth_mode: NONE
+usage_terms_ref: 'census.gov/data/developers/about/terms-of-service, 14.11.2026''da okundu: API ile hizmet geliştirmeye izin var; zorunlu ibare: "This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau."; kişi, hane ya da işletmeyi yeniden tanımlamak YASAK; içerik değiştirilerek Census kaynaklı gösterilemez; sınırlar Bureau tarafından konabilir, anahtar şartı belgede yok [DOĞRULANACAK].'
+personal_data_basis: NO_PERSONAL_DATA
+rate_limit_per_minute: 2
+cost_model: {unit: per_request, estimate_chf: 0}
+retention_allowed: true
+redistribution_allowed: false
+reliability: HIGH
+independence_group: GROUP-US-CENSUS
+owner_scope: {domain: VENTURES, project_id: null}
+result_data_class: PUBLIC
+status: DRAFT

@@ -1,0 +1,14 @@
+# Otonom mühendislik ritmi (MBS-012 §2, ADR-147). KAYDEDİLMEDİ: kullanıcı imzalar (ops/ritim/oto-muhendislik-imzala.sh, v20b canlıyken).
+# Her tik bir aşama: MENTIS'in kendi B kalemi → sorun tanımı → bağımsız gizli kabul testleri (yama yokken) → yama önerisi (O-2) → hüküm.
+# Yama hiçbir ağaca uygulanmaz; üretim yetkisi değişmez. Aynı anda tek koşu.
+rhythm_id: RTM-OTO-MUHENDISLIK
+version: 1
+goal_id: GOAL-CORE
+domain: CORE
+purpose: 'MENTIS kendi öz değerlendirmesinden doğan teknik eksikliği bağımsız mühendislik görevine çevirir: tanım, bağımsız kabul testi, yama önerisi (uygulanmaz); üç saatte bir bir aşama.'
+cadence:
+  every: interval
+  minutes: 180
+generator: oto_muhendislik
+max_cost_rappen_per_run: 60
+enabled: true

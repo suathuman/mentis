@@ -1,0 +1,39 @@
+# Araştırma ölçüm seti v2 (ADR-092): hedefli ve önceden kayıtlı deney. Sistemin kendi önerisi (12.11.2026): "tek bir ilke grubunu hedefleyen, örneklemi
+# önceden belirlenmiş bir değerlendirme". Hedef grup: fiyat ve sayı doğrulama (araştırma ilkeleri). Sorular müfredatta YOKTUR ve fiyat/sayı ağırlıklıdır.
+# Ölçüt: doğruluk denetimi puanı (bağlantıları açılarak denetlenen iddialar; ADR-082). Karar kuralı koşudan ÖNCE burada yazılıdır ve sonradan değişmez.
+# Güç notu: v1'deki üç çiftin farkları (+5, +30, −8,3) kabaca 19 puanlık bir sapma gösteriyor; 30 sorudan beklenen ~15 kullanılabilir çiftle ancak
+# ~+9 puan ve üstü bir etki güvenle ayırt edilebilir. Daha küçük bir etki bu deneyle "gösterilemedi" çıkar; bu, etkinin olmadığı anlamına gelmez.
+schema: olcum-arastirma/2
+set_id: arastirma-v2
+rule: {min_pairs: 12, margin_points: 5, confidence: 0.90}
+questions:
+  - "Küçük işletmelere yönelik e-posta pazarlama araçlarının güncel başlangıç fiyatları ve ücretsiz plan sınırları: en az beş ürün, her fiyat kendi fiyat sayfasından"
+  - "Canlı destek ve sohbet robotu yazılımlarının koltuk başına aylık fiyatları ve yapay zekâ çözümü başına ek ücretleri: en az beş ürün"
+  - "Shopify uygulama mağazasında abonelik yönetimi uygulamalarının fiyat planları ve yorum sayıları: en çok yorum alan beş uygulama"
+  - "Otomasyon platformlarının (iş akışı başına ya da görev başına) fiyatlandırma birimleri ve en ucuz ücretli planları: en az beş platform"
+  - "Web sitesi oluşturucularının e-ticaret planı fiyatları ve işlem komisyonları: en az beş ürün, yıllık ve aylık fiyat ayrı"
+  - "Serbest çalışan pazar yerlerinin satıcıdan ve alıcıdan kestiği komisyon oranları ve para çekme ücretleri: en az beş platform"
+  - "Çevrim içi kurs platformlarının satıcıdan aldığı pay ve aylık plan ücretleri: en az beş platform"
+  - "Ödeme altyapısı sağlayıcılarının Avrupa'da kart başına işlem ücretleri ve itiraz (chargeback) ücretleri: en az dört sağlayıcı"
+  - "Proje yönetimi araçlarının kullanıcı başına aylık fiyatları ve ücretsiz plandaki kullanıcı sınırı: en az altı ürün"
+  - "Sosyal medya planlama araçlarının en ucuz ücretli planı, bağlanabilen hesap sayısı ve yapay zekâ özelliklerinin ek ücreti: en az beş ürün"
+  - "Müşteri ilişkileri yönetimi (CRM) yazılımlarının küçük ekip planı fiyatları ve kişi sayısı sınırları: en az beş ürün"
+  - "Yapay zekâ ile görsel üretim servislerinin kredi ya da abonelik fiyatları ve ticari kullanım koşulları: en az beş servis"
+  - "Ses sentezi ve seslendirme servislerinin karakter başına ya da aylık fiyatları ve ticari lisans koşulları: en az dört servis"
+  - "Alan adı kayıt firmalarının .com ilk yıl ve yenileme fiyatları arasındaki fark: en az beş firma"
+  - "Yönetilen WordPress barındırma hizmetlerinin başlangıç planı fiyatları, site sayısı ve ziyaret sınırı: en az beş sağlayıcı"
+  - "Elektronik imza yazılımlarının kullanıcı başına fiyatları ve aylık belge sınırı: en az beş ürün"
+  - "Online anket ve form araçlarının ücretli plan fiyatları ve aylık yanıt sınırları: en az beş ürün"
+  - "Ekran kaydı ve video mesaj araçlarının kullanıcı başına fiyatları ve ücretsiz plandaki video sınırı: en az dört ürün"
+  - "Parola yöneticilerinin ekip planı fiyatları ve en küçük kullanıcı sayısı koşulu: en az beş ürün"
+  - "Muhasebe yazılımlarının serbest çalışan ve küçük işletme planı fiyatları (Almanya, İsviçre ya da Birleşik Krallık pazarı): en az beş ürün"
+  - "Print-on-demand sağlayıcılarının temel tişört birim maliyeti ve Avrupa içi kargo ücreti: en az dört sağlayıcı"
+  - "Bülten (newsletter) platformlarının ücretli abonelikten kestiği pay ve aylık sabit ücretleri: en az beş platform"
+  - "Web analitiği araçlarının (çerezsiz, gizlilik odaklı) aylık sayfa görüntüleme dilimlerine göre fiyatları: en az dört ürün"
+  - "Toplantı planlama araçlarının kullanıcı başına fiyatları ve ücretsiz plandaki etkinlik türü sınırı: en az beş ürün"
+  - "Yapay zekâ kodlama asistanlarının bireysel ve ekip planı aylık fiyatları ve kullanım sınırları: en az beş ürün"
+  - "Çeviri ve yerelleştirme servislerinin kelime başına makine çevirisi ve insan düzeltmesi fiyatları: en az dört servis"
+  - "Stok fotoğraf ve video servislerinin abonelik fiyatları ve tek seferlik lisans fiyatları: en az dört servis"
+  - "Müşteri yorumları ve değerlendirme toplama uygulamalarının (e-ticaret) aylık fiyatları ve sipariş sınırı: en az beş ürün"
+  - "Sanal santral ve bulut telefon hizmetlerinin kullanıcı başına aylık fiyatları ve dakika ücretleri (Avrupa): en az dört sağlayıcı"
+  - "Kodsuz uygulama geliştirme platformlarının ücretli plan fiyatları ve yayınlama için gereken en düşük plan: en az beş platform"

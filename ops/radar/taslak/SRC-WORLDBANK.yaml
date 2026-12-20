@@ -1,0 +1,23 @@
+# TASLAK — kayıtlı DEĞİL, etkin DEĞİL. Amaç: ülke ölçeğinde ekonomik bağlam (kişi başı gelir, internet erişimi, hizmet sektörü payı); pazar yapısıdır, ödeme kanıtı değildir.
+schema_version: 1
+source_id: SRC-WORLDBANK
+version: 1
+name: World Bank Indicators API (v2) — yalnız CC BY 4.0 lisanslı Dünya Bankası veri setleri
+official_url: https://datahelpdesk.worldbank.org/knowledgebase/articles/889386-developer-information-overview
+category: MARKET_DATA
+official: true
+scheme: https
+allowed_hosts: [api.worldbank.org]
+path_prefixes: [/v2/country/]
+auth_mode: NONE
+usage_terms_ref: 'datacatalog.worldbank.org/public-licenses, 14.11.2026''da okundu: Dünya Bankası''nın kendi ürettiği veri setleri CC BY 4.0 (ticari kullanım dahil, atıf zorunlu); üçüncü taraf, ODbL, mikroveri ve özel lisanslı setler HARİÇ. Genel site koşulları API''nin veri seti dışı materyalde ticari kullanımını kısıtlıyor; veri setleri için veri seti koşulları geçerli. Her gösterge kullanılmadan önce meta verisindeki lisans CC BY 4.0 olarak doğrulanır [DOĞRULANACAK: WDI meta verisi].'
+personal_data_basis: NO_PERSONAL_DATA
+rate_limit_per_minute: 2
+cost_model: {unit: per_request, estimate_chf: 0}
+retention_allowed: true
+redistribution_allowed: false
+reliability: HIGH
+independence_group: GROUP-WORLDBANK
+owner_scope: {domain: VENTURES, project_id: null}
+result_data_class: PUBLIC
+status: DRAFT

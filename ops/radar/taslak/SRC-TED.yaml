@@ -1,0 +1,29 @@
+# TASLAK — kayıtlı DEĞİL, etkin DEĞİL. Etkinleştirme yalnız kullanıcı onayıyla (tools/radar_ted_izni.sh, henüz yazılmadı).
+schema_version: 1
+source_id: SRC-TED
+version: 1
+name: TED — AB resmî ihale ve sözleşme ilanları (açık veri arama API'si)
+official_url: https://docs.ted.europa.eu/api/latest/index.html
+category: MARKET_DATA
+official: true
+scheme: https
+allowed_hosts:
+- ted.europa.eu
+path_prefixes:
+- /packages/daily/
+auth_mode: NONE
+usage_terms_ref: 'docs.ted.europa.eu/api/latest ve ted.europa.eu/en/legal-notice, 14.11.2026''da okundu: arama API''si anahtarsız ve kimlik doğrulamasız; ilanlar ticari ya da ticari olmayan amaçla serbestçe yeniden kullanılabilir (Komisyon yeniden kullanım politikası); site içeriği CC BY 4.0, meta veri CC0; logolar kullanılamaz; ilanlardaki iletişim bilgileri kişisel veri olabilir (saklanmayacak). Hız sınırı belgede yok [DOĞRULANACAK]. ENGEL: arama POST /v3/notices/search; Fetch Gateway yalnız GET (tasarım gereği). Seçenek A: salt okunur POST istisnası (mimari değişiklik, kullanıcı onayı). Seçenek B (seçildi): GET https://ted.europa.eu/packages/daily/YYYYNNNNN; tar.gz ~22 MB/gün (14.11 başlık ölçümü). Fetch Gateway 2 MB sınırı ve veritabanına yazma nedeniyle dosyaya-çekme kipi gerekir (ADR-130, onay bekliyor).'
+personal_data_basis: PUBLIC_REGISTER
+rate_limit_per_minute: 2
+cost_model:
+  unit: per_request
+  estimate_chf: 0
+retention_allowed: true
+redistribution_allowed: false
+reliability: HIGH
+independence_group: GROUP-EU-TED
+owner_scope:
+  domain: VENTURES
+  project_id: null
+result_data_class: PUBLIC
+status: DRAFT

@@ -1,0 +1,43 @@
+schema_version: 2
+permission_id: PERM-CORE-MODEL-CLAUDE
+version: 2
+issuer: USER
+subject:
+  domain: CORE
+  roles:
+  - sample_agent
+  goal_ids:
+  - GOAL-CORE
+resource:
+  provider: claude_code_cli
+  account_ref: claude_code_local
+  resource_types:
+  - model
+  targets:
+  - model:*
+actions_allowed:
+- model_call
+actions_denied:
+- send_message
+- publish
+- contract_sign
+- transfer_money
+- delete_account
+- change_permissions
+data:
+  maximum_sensitivity: INTERNAL
+  purpose: core_demo
+  external_transfer: true
+limits:
+  calls_per_day: 20
+  total_cost_chf: 2
+  concurrency: 2
+  auto_risk_ceiling: R2
+validity:
+  from: '2026-11-11T11:38:11Z'
+  until: '2026-11-18T11:39:11Z'
+  revocable: true
+  require_recheck: true
+audit:
+  redact_secrets: true
+  log_decision: true

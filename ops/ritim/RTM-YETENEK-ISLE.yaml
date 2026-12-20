@@ -1,0 +1,13 @@
+# Ritim kaydı (ADR-148). Yerel işlem; model ve harcama yok.
+rhythm_id: RTM-YETENEK-ISLE
+version: 1
+goal_id: GOAL-VENTURES-PROFIT
+domain: VENTURES
+purpose: 'Registry yanıtlarını kodla puanlayıp yetenek adaylarını KESFEDILDI → DEGERLENDIRILDI kaydına yazmak; bağdaştırıcı yalnız plan olarak önerilir.'
+cadence:
+  every: interval
+  minutes: 60
+generator: yetenek_isle
+max_cost_rappen_per_run: 0
+enabled: true
+after: RTM-YETENEK-KESFI

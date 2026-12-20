@@ -1,0 +1,13 @@
+# Ritim kaydı (ADR-074). Kullanıcının imzalı kontrol değişikliğiyle kaydedilir: mentis rhythm add <dosya>
+rhythm_id: RTM-PUANLAMA-GUNLUK
+version: 1
+goal_id: GOAL-VENTURES-PROFIT
+domain: VENTURES
+purpose: Günlük keşif bittikten sonra fırsat adaylarını yeniden değerlendirmek; yerel hesap, model ve ağ yok.
+cadence:
+  every: daily
+  not_before_hour: 7
+generator: puanlama
+after: RTM-KESIF-GUNLUK
+max_cost_rappen_per_run: 0
+enabled: true

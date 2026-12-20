@@ -1,0 +1,60 @@
+# Risk türetme kural tablosu — docs/05-guardian.md §5.10'un makinece okunur hâli [TASARIM — ADR-036].
+# risk = max(tool_manifest.default_risk_floor, eşleşen kuralların etkisi). Değişiklik R4'tür.
+version: 2                       # v2: approval_policy, null_threshold, evaluation_order (O-40)
+on_unknown_tool: DENY
+on_unresolvable_parameters: DENY
+agent_hint: RAISE_ONLY
+thresholds:                      # kullanıcı tanımlar (O-05); null = en katı yorum
+  money_r4_above_chf: null       # null → her para hareketi onay ister
+  bulk_recipient_count: null     # null → birden fazla alıcı "toplu" sayılır
+null_threshold:                  # eşik null iken uygulanacak en katı yorum (O-40)
+  money_r4_above_chf: {treat_as: R3, force_approval: true}             # her para hareketi onay ister
+  bulk_recipient_count: {threshold_becomes: 1, force_approval: true}   # birden fazla alıcı toplu sayılır ve onay ister
+evaluation_order: [manifest_floor, agent_hint, at_least, raise_by]     # önce en yüksek taban, sonra yükseltmeler; üst sınır R4
+approval_policy:                 # hangi sınıf ne zaman işlem onayı ister (O-40); docs/05 §5.3'ün makinece okunur hâli
+  max_preauthorized: R2          # Permission.limits.auto_risk_ceiling en fazla bu olabilir
+  approval_ttl_seconds: 600
+  classes:
+    R0: {approval: ABOVE_PERMISSION_CEILING, user_presence: false, auth_methods: [LOCAL_REAUTH, PASSKEY_REMOTE]}
+    R1: {approval: ABOVE_PERMISSION_CEILING, user_presence: false, auth_methods: [LOCAL_REAUTH, PASSKEY_REMOTE]}
+    R2: {approval: ABOVE_PERMISSION_CEILING, user_presence: false, auth_methods: [LOCAL_REAUTH, PASSKEY_REMOTE]}
+    R3: {approval: ALWAYS, user_presence: true, auth_methods: [LOCAL_REAUTH, PASSKEY_REMOTE]}
+    R4: {approval: ALWAYS, user_presence: true, auth_methods: [LOCAL_REAUTH]}   # uzaktan onaylanamaz (ADR-040)
+  retry_requires_fresh_approval:   # mutabakat "yok" dese bile yeni deneme taze onay ister (O-41, G03-S6)
+    reversibility: NON_REVERSIBLE
+    idempotency_support: NONE
+approval_profiles:               # kurulumun onay kipi; seçim kontrol düzlemi değişikliğidir (ADR-058)
+  STRICT: {}                     # depo varsayılanı: yukarıdaki approval_policy aynen
+  AUTONOMOUS:                    # kullanıcı kararı 11.11.2026: kimlik doğrulama (Touch ID/parola) istenmez; sistem kendi yürütür
+    user_presence: false         # hiçbir sınıfta kullanıcı varlığı aranmaz; onaylar cihaz anahtarıyla imzalanır
+    auto_ceiling: R3             # izin kapsamındaki R0–R3 eylem işlem onayısız yürür (iznin kendi tavanından bağımsız)
+    force_approval_on_null: {money_r4_above_chf: false, bulk_recipient_count: true}   # para: kök bütçe sınırı yeter; toplu alıcı: onay sürer
+    # Değişmeyenler: R4 her zaman açık onay ister (cihaz anahtarıyla, kimlik doğrulamasız); tüzel kişi adına bağlayıcı işlem
+    # yetkili temsilcinin onayını ister (I-25); iletişim izni ve ülke/kanal politikası (I-22); veri çıkış matrisi (I-24);
+    # aylık CHF 300 kök sınırı (I-26).
+pending_limit: DENY              # PENDING_… limit taşıyan izin o limite tabi çağrıyı yetkilendirmez (O-43)
+rules:
+  - id: external_recipient
+    when: "Sistem dışında alıcı, hesap veya hedef var"
+    effect: {at_least: R3}
+  - id: money_movement
+    when: "Para hareketi veya ücretli çağrı"
+    effect: {at_least: R2, above_threshold: R4, threshold: money_r4_above_chf}
+  - id: irreversible_external
+    when: "Geri alınamaz ve dış etkili"
+    effect: {at_least: R3}
+  - id: restricted_data_leaves
+    when: "RESTRICTED veri sistem dışına çıkıyor"
+    effect: {at_least: R4}
+  - id: first_time_target
+    when: "İlk kez kullanılan alıcı, hesap veya sağlayıcı"
+    effect: {raise_by: 1}
+  - id: bulk_operation
+    when: "Alıcı veya kayıt sayısı eşiğin üstünde"
+    effect: {raise_by: 1, threshold: bulk_recipient_count}
+  - id: control_plane_change
+    when: "İzin sistemi, Guardian, audit veya yedek üzerinde değişiklik"
+    effect: {at_least: R4}
+  - id: entity_binding_commitment
+    when: "Tüzel kişi adına bağlayıcı taahhüt"
+    effect: {at_least: R4}

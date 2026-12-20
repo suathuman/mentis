@@ -1,0 +1,115 @@
+schema_version: 1
+task_id: TASK-KESIF-UKCF-001
+parent_task_id: null
+goal_id: GOAL-VENTURES-PROFIT
+project_id: VEN-KESIF
+owner_domain: VENTURES
+objective: 'Keşif: UK Contracts Finder — son günlerde yayımlanmış, ihale aşamasındaki
+  dijital/yazılım/veri/pazarlama alım çağrıları'
+inputs:
+  research:
+    max_steps: 8
+    max_seconds: 600
+    budget_chf: 0
+  plan:
+  - op: compute
+    steps: 1
+    step_ms: 10
+  - op: fetch
+    key: p0
+    source_id: SRC-UK-CF
+    url: https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&limit=40&publishedFrom=2026-11-09&publishedTo=2026-11-11
+    as: p0
+  - op: ingest_signals
+    from: $p0
+    parser: ocds_tender
+    source_id: SRC-UK-CF
+    as: s0
+  - op: compute
+    steps: 1
+    step_ms: 16000
+  - op: fetch
+    key: p1
+    source_id: SRC-UK-CF
+    url: https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&limit=40&publishedFrom=2026-11-07&publishedTo=2026-11-09
+    as: p1
+  - op: ingest_signals
+    from: $p1
+    parser: ocds_tender
+    source_id: SRC-UK-CF
+    as: s1
+  - op: compute
+    steps: 1
+    step_ms: 16000
+  - op: fetch
+    key: p2
+    source_id: SRC-UK-CF
+    url: https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&limit=40&publishedFrom=2026-11-05&publishedTo=2026-11-07
+    as: p2
+  - op: ingest_signals
+    from: $p2
+    parser: ocds_tender
+    source_id: SRC-UK-CF
+    as: s2
+  - op: compute
+    steps: 1
+    step_ms: 16000
+  - op: fetch
+    key: p3
+    source_id: SRC-UK-CF
+    url: https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&limit=40&publishedFrom=2026-11-03&publishedTo=2026-11-05
+    as: p3
+  - op: ingest_signals
+    from: $p3
+    parser: ocds_tender
+    source_id: SRC-UK-CF
+    as: s3
+  - op: compute
+    steps: 1
+    step_ms: 16000
+  - op: fetch
+    key: p4
+    source_id: SRC-UK-CF
+    url: https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&limit=40&publishedFrom=2026-11-01&publishedTo=2026-11-03
+    as: p4
+  - op: ingest_signals
+    from: $p4
+    parser: ocds_tender
+    source_id: SRC-UK-CF
+    as: s4
+  - op: compute
+    steps: 1
+    step_ms: 16000
+  - op: fetch
+    key: p5
+    source_id: SRC-UK-CF
+    url: https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&limit=40&publishedFrom=2026-10-30&publishedTo=2026-11-01
+    as: p5
+  - op: ingest_signals
+    from: $p5
+    parser: ocds_tender
+    source_id: SRC-UK-CF
+    as: s5
+  - op: compute
+    steps: 1
+    step_ms: 16000
+required_capabilities:
+- sample_steps
+requested_effects:
+- fetch
+external_communication: false
+dependencies:
+  task_ids: []
+  mode: ALL_REQUIRED
+success_criteria:
+  evaluator: sample_steps_evaluator
+  rule: hesap özeti yeniden hesaplanır
+evidence_required:
+- result_artifact
+resource_policy_ref: VENTURES-KESIF
+time_limit: bounded
+retry_policy: RECONCILE_BEFORE_RETRY
+checkpoint_required: true
+authority_location: MAC
+state: CREATED
+state_version: 1

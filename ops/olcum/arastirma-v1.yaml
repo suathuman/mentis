@@ -1,0 +1,9 @@
+# Araştırma ölçüm seti v1 (ADR-081). Sorular müfredatta YOKTUR (sistem bunları daha önce araştırmadı). Karar kuralı koşudan önce burada yazılıdır.
+schema: olcum-arastirma/1
+set_id: arastirma-v1
+rule: {min_pairs: 4, margin_points: 5}
+questions:
+  - "Küçük işletmeler için randevu ve rezervasyon yazılımları pazarı: başlıca ürünler, fiyatları ve küçük işletmelerin en çok şikâyet ettiği eksikler"
+  - "Serbest çalışanların fatura ve tahsilat takibi için kullandığı araçlar: fiyatlar, kullanıcı sayıları ve ödeme yapılan özellikler"
+  - "E-ticaret mağazalarında ürün iadesi yönetimi yazılımları: kimler satıyor, fiyatlar ve mağazaların iade için bugün ödediği maliyetler"
+  - "Küçük ajansların müşteri raporlamasını otomatikleştirmek için ödediği araçlar ve fiyatları; bu işi elle yapmanın tahmini maliyeti"

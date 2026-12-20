@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mentis/contracts/tool_manifest.schema.json",
+  "title": "tool_manifest",
+  "description": "MENTIS v1.1 başlangıç şeması [TASARIM]. Zorunlu alanlar required_fields.yaml ile aynıdır.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "tool_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "effect_class": {
+      "enum": [
+        "READ",
+        "INTERNAL_WRITE",
+        "EXTERNAL_COMMUNICATION",
+        "FINANCIAL",
+        "DESTRUCTIVE",
+        "PERMISSION_CHANGE"
+      ]
+    },
+    "external": {
+      "type": "boolean"
+    },
+    "reversibility": {
+      "enum": [
+        "REVERSIBLE",
+        "NON_REVERSIBLE"
+      ]
+    },
+    "max_data_class": {
+      "enum": [
+        "PUBLIC",
+        "INTERNAL",
+        "CONFIDENTIAL",
+        "RESTRICTED"
+      ]
+    },
+    "target_types": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "cost_model": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estimate_chf": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^PENDING_[A-Z0-9_]+$"
+            }
+          ]
+        }
+      },
+      "required": [
+        "unit",
+        "estimate_chf"
+      ]
+    },
+    "idempotency_support": {
+      "enum": [
+        "NONE",
+        "PROVIDER_KEY",
+        "NATURAL"
+      ]
+    },
+    "reconcile_method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "default_risk_floor": {
+      "enum": [
+        "R0",
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "tool_id",
+    "version",
+    "owner",
+    "effect_class",
+    "external",
+    "reversibility",
+    "max_data_class",
+    "target_types",
+    "cost_model",
+    "idempotency_support",
+    "reconcile_method",
+    "default_risk_floor"
+  ],
+  "additionalProperties": false
+}

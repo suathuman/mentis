@@ -1,0 +1,19 @@
+# GEÇERSİZ fixture — reddedilmeli. Neden: RESTRICTED veri hiçbir model sağlayıcısına izinli olamaz
+schema_version: 1
+provider_id: example_provider
+version: 1
+name: "Örnek model sağlayıcısı"
+endpoint_host: api.example-provider.invalid
+account_ref: model_account_alias          # Permission.resource.account_ref ile eşleşir
+region: PENDING_PROVIDER_CHECK
+data_processing_terms_ref: PENDING_PROVIDER_CHECK    # veri işleme koşulları okunmadan CONFIDENTIAL gönderilmez (O-17)
+allowed_data_classes: [PUBLIC, RESTRICTED]  # RESTRICTED hiçbir sağlayıcıya gitmez; CONFIDENTIAL ayrıca egress_matrix'te adıyla yazılmalı
+models:
+  - model_id: example-model
+    pinned_version: PENDING_PROVIDER_CHECK
+    input_chf_per_million_tokens: PENDING_PROVIDER_CHECK     # fiyat uydurulmaz (O-23); PENDING iken çağrı yapılmaz
+    output_chf_per_million_tokens: PENDING_PROVIDER_CHECK
+    max_output_tokens: 1024
+priority: 0                               # küçük olan önce denenir
+status: ACTIVE
+last_verified_at: null

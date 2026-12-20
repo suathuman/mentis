@@ -1,0 +1,86 @@
+# Öğrenme müfredatı (ADR-079). Günlük öğrenme ritmi sıradaki soruları araştırır.
+schema: mufredat/1
+version: 1
+updated: '2026-11-12'
+note: 'Temel haftası (ADR-079): önce öğren, sonra kazan. Sorular herkese açık bilgidir; sıra öğrenme sırasıdır.'
+items:
+- id: OGR-ARA-01
+  track: arastirma
+  question: 'İyi bir pazar ve iş araştırması nasıl yapılır: profesyonel analistlerin kullandığı adımlar, birincil ve ikincil kaynak ayrımı, kaynak güvenilirliğini değerlendirme ölçütleri ve en sık yapılan araştırma hataları'
+  why: Her sonraki sorunun kalitesi buna bağlı
+- id: OGR-ARA-02
+  track: arastirma
+  question: 'Bir ürün ya da hizmet için talebin gerçek olduğunu satıştan önce doğrulamanın kanıtlanmış yöntemleri: ön satış, sahte kapı testi, bekleme listesi, müşteri görüşmesi; her birinin güvenilirliği ve yanıltıcı olduğu durumlar'
+  why: Talep doğrulama çıtasının (ADR-077) nasıl karşılanacağı
+- id: OGR-ARA-03
+  track: arastirma
+  question: 'Pazar büyüklüğü, rakip geliri ve fiyat verisi için ücretsiz ve güvenilir veri kaynakları nelerdir: resmî istatistik kurumları, şirket sicilleri, uygulama mağazaları, arama hacmi araçları; hangisi neyi ölçer ve sınırları nedir'
+  why: Nereden bilgi alınacağını bilmek
+- id: OGR-ARA-04
+  track: arastirma
+  question: 'Rakip analizi nasıl yapılır: bir rakibin fiyatlandırmasını, müşteri sayısını, büyümesini ve zayıf yönlerini dışarıdan tahmin etmenin yöntemleri ve bu tahminlerin hata payı'
+  why: Rakipleri doğru okumak
+- id: OGR-DUS-01
+  track: dusunme
+  question: 'Belirsizlik altında iyi karar verme yöntemleri: beklenen değer, temel oranlar, ön-ölüm analizi (pre-mortem), tersine çevirme, ikinci derece etkiler; bunların iş kararlarında uygulanışı ve araştırmalarla desteklenme düzeyi'
+  why: Nasıl düşünüleceği
+- id: OGR-DUS-02
+  track: dusunme
+  question: 'Girişimcilerin ve yatırımcıların en sık düştüğü bilişsel yanılgılar: hayatta kalma yanlılığı, doğrulama yanlılığı, aşırı güven, batık maliyet; bunlara karşı işe yaradığı gösterilmiş önlemler'
+  why: Nelere dikkat edileceği
+- id: OGR-DUS-03
+  track: dusunme
+  question: 'Küçük deneylerle öğrenme: yalın girişim yöntemi, hipotez yazma, başarı ölçütünü önceden belirleme, deneyi ne zaman durdurma; yöntemin eleştirileri ve işe yaramadığı durumlar'
+  why: Deney tasarımı
+- id: OGR-PAR-01
+  track: para
+  question: 'Yeni kurulan küçük işletmelerin başarısızlık nedenleri üzerine veriler: resmî istatistikler ve geniş örneklemli çalışmalar hangi nedenleri ve hangi hayatta kalma oranlarını gösteriyor'
+  why: Temel oranları bilmek
+- id: OGR-PAR-02
+  track: para
+  question: 'Tek kişilik ya da çok küçük ekipli işletmelerin yüksek kâr marjıyla büyüdüğü iş modelleri: ürünleştirilmiş hizmet, mikro SaaS, dijital ürün, niş ajans, bilgi ürünü; her birinin birim ekonomisi, tipik gelir aralığı ve kanıt düzeyi'
+  why: İş modeli kalıpları
+- id: OGR-PAR-03
+  track: para
+  question: 'Bir işi kalıcı olarak kârlı yapan rekabet avantajları: fiyatlama gücü, geçiş maliyeti, ağ etkisi, dağıtım kanalı sahipliği, marka; küçük bir işletmenin bunlardan hangilerini gerçekçi biçimde kurabileceği'
+  why: Basit işlerden neden kâr çıkmadığını anlamak
+- id: OGR-PAR-04
+  track: para
+  question: 'İşletmeden işletmeye hizmet satışında fiyatlandırma: değere dayalı fiyat, paketleme, sabit ücret ve abonelik karşılaştırması; fiyatı düşük tutmanın ve yüksek tutmanın kanıtlanmış sonuçları'
+  why: Fiyat kararları
+- id: OGR-PAR-05
+  track: para
+  question: 'Müşteri edinme kanalları ve maliyetleri: içerik, arama, pazar yerleri, ortaklıklar, soğuk erişim, topluluklar; küçük bir işletme için hangi kanal hangi koşulda işe yarar ve tipik müşteri edinme maliyetleri'
+  why: Müşteriye nasıl ulaşılacağı
+- id: OGR-PAR-06
+  track: para
+  question: 'Yapay zekâ ile sunulan hizmetlerde 2026 itibarıyla kanıtlanmış gelir örnekleri: geliri kamuya açık biçimde doğrulanabilen küçük şirketler ne satıyor, kime satıyor, nasıl müşteri buluyor'
+  why: Bu sistemin gerçekçi fırsat alanı
+- id: OGR-PAR-07
+  track: para
+  question: 'Avrupa''da ve Birleşik Krallık''ta ticari ileti göndermenin hukuki kuralları: işletmeden işletmeye soğuk e-posta, rıza, meşru menfaat, opt-out; ülke farkları ve resmî kaynaklar'
+  why: İzinli satışın sınırları
+- id: OGR-PIY-01
+  track: piyasa
+  question: 'Ekonomik ve teknolojik gündemi sistemli izlemenin yöntemleri: hangi birincil kaynaklar, hangi sıklıkla, sinyali gürültüden ayırma ölçütleri; profesyonel analistlerin izleme düzenleri'
+  why: Gündemi nasıl takip edeceği
+- id: OGR-PIY-02
+  track: piyasa
+  question: '2026''da küçük ve orta işletmelerin en çok para harcadığı ve harcamayı artırdığı yazılım ve hizmet kategorileri: resmî anketler ve geniş örneklemli raporlar ne gösteriyor'
+  why: Paranın nereye aktığı
+- id: OGR-PIY-03
+  track: piyasa
+  question: 'Bir trendin kalıcı mı geçici mi olduğunu ayırt etmenin yöntemleri: benimseme eğrileri, öncü göstergeler, geçmişteki yanlış alarmlar; yeni çıkan bir pazara ne zaman girilmeli'
+  why: Trend değerlendirme
+- id: OGR-PIY-04
+  track: piyasa
+  question: 'Kriz ve durgunluk dönemlerinde büyüyen iş türleri: geçmiş durgunluklardan veriler, hangi harcamalar kısılıyor hangileri artıyor, küçük işletmeler için dersler'
+  why: Krizden fırsat çıkarma
+- id: OGR-ARA-05
+  track: arastirma
+  question: 'Yapay zekâ ajanlarının web araştırmasında yaptığı tipik hatalar ve bunları azaltma yöntemleri: uydurma kaynak, tek kaynağa güven, eski veri, tanıtım içeriğini kanıt sanma; doğrulama ve çapraz denetim teknikleri'
+  why: Kendi araştırma hatalarını tanımak
+- id: OGR-DUS-04
+  track: dusunme
+  question: 'Bir yapay zekâ sisteminin kendi çıktısının kalitesini ölçme yöntemleri: değerlendirme setleri, kör karşılaştırma, kalibrasyon, hata analizi; hangi ölçütler gerçek sonuçla ilişkili'
+  why: Kendini nasıl geliştireceğini ölçmek

@@ -1,0 +1,32 @@
+schema_version: 1
+source_id: SRC-REMOTIVE
+version: 1
+name: Remotive açık uzaktan iş API'si
+official_url: https://github.com/remotive-com/remote-jobs-api
+category: MARKET_DATA
+official: false
+scheme: https
+allowed_hosts:
+- remotive.com
+path_prefixes:
+- /api/remote-jobs
+auth_mode: NONE
+usage_terms_ref: 'github.com/remotive-com/remote-jobs-api README, 11.11.2026''da okundu:
+  günde en çok 4 çağrı önerilir, dakikada 2''den fazlası engellenir; ilanlar üçüncü
+  taraf sitelere gönderilemez; kaynak belirtilmeli; ilanlar 24 saat gecikmeli'
+personal_data_basis: NO_PERSONAL_DATA
+rate_limit_per_minute: 2
+cost_model:
+  unit: per_request
+  estimate_chf: 0
+retention_allowed: true
+redistribution_allowed: false
+reliability: MEDIUM
+independence_group: GROUP-REMOTIVE
+owner_scope:
+  domain: VENTURES
+  project_id: null
+result_data_class: PUBLIC
+last_verified_at: '2026-11-11T15:47:27Z'
+next_review_at: '2026-12-11T15:47:27Z'
+status: APPROVED_FOR_SCOPE

@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mentis/contracts/task.schema.json",
+  "title": "task",
+  "description": "MENTIS v1.1 başlangıç şeması [TASARIM]. Zorunlu alanlar required_fields.yaml ile aynıdır.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^TASK-[A-Za-z0-9_-]+$"
+    },
+    "parent_task_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^TASK-[A-Za-z0-9_-]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "goal_id": {
+      "type": "string",
+      "pattern": "^GOAL-[A-Za-z0-9_-]+$"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "owner_domain": {
+      "enum": [
+        "CORE",
+        "VENTURES",
+        "EVOLUTION",
+        "SYSTEM"
+      ]
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "required_capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "requested_effects": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "external_communication": {
+      "type": "boolean"
+    },
+    "dependencies": {
+      "type": "object",
+      "properties": {
+        "task_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^TASK-[A-Za-z0-9_-]+$"
+          }
+        },
+        "mode": {
+          "enum": [
+            "ALL_REQUIRED",
+            "ANY_SUFFICIENT",
+            "OPTIONAL"
+          ]
+        }
+      },
+      "required": [
+        "task_ids",
+        "mode"
+      ]
+    },
+    "success_criteria": {
+      "type": "object",
+      "properties": {
+        "evaluator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "evaluator",
+        "rule"
+      ]
+    },
+    "evidence_required": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "resource_policy_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "time_limit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "retry_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checkpoint_required": {
+      "type": "boolean"
+    },
+    "authority_location": {
+      "enum": [
+        "MAC",
+        "CLOUD"
+      ]
+    },
+    "state": {
+      "enum": [
+        "CREATED",
+        "PLANNED",
+        "READY",
+        "RUNNING",
+        "VERIFYING",
+        "COMPLETED",
+        "BLOCKED_DEPENDENCY",
+        "WAITING_APPROVAL",
+        "WAITING_EXTERNAL",
+        "BLOCKED_ENVIRONMENT",
+        "PAUSED",
+        "RECOVERING",
+        "RECONCILING",
+        "REWORK",
+        "PARTIAL",
+        "FAILED",
+        "CANCELLED"
+      ]
+    },
+    "state_version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "task_id",
+    "parent_task_id",
+    "goal_id",
+    "project_id",
+    "owner_domain",
+    "objective",
+    "inputs",
+    "required_capabilities",
+    "requested_effects",
+    "external_communication",
+    "dependencies",
+    "success_criteria",
+    "evidence_required",
+    "resource_policy_ref",
+    "time_limit",
+    "retry_policy",
+    "checkpoint_required",
+    "authority_location",
+    "state",
+    "state_version"
+  ],
+  "additionalProperties": false
+}

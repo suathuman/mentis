@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mentis/contracts/action.schema.json",
+  "title": "action",
+  "description": "MENTIS v1.1 şeması, sürüm 2 [TASARIM]. Zorunlu alanlar required_fields.yaml ile aynıdır. v2: logical_key, attempt, outcome (O-41).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "action_id": {
+      "type": "string",
+      "pattern": "^ACT-[A-Za-z0-9_-]+$"
+    },
+    "requested_by": {
+      "type": "object",
+      "properties": {
+        "goal_id": {
+          "type": "string",
+          "pattern": "^GOAL-[A-Za-z0-9_-]+$"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^TASK-[A-Za-z0-9_-]+$"
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "goal_id",
+        "task_id",
+        "agent_id"
+      ],
+      "additionalProperties": false
+    },
+    "operation": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tool_manifest_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "external_account_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "encrypted_payload_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canonical_payload_hash": {
+          "type": "string",
+          "pattern": "^sha256:[A-Za-z0-9_]+$"
+        }
+      },
+      "required": [
+        "tool",
+        "tool_manifest_version",
+        "encrypted_payload_ref",
+        "canonical_payload_hash"
+      ],
+      "additionalProperties": false
+    },
+    "risk_hint": {
+      "anyOf": [
+        {
+          "enum": [
+            "R0",
+            "R1",
+            "R2",
+            "R3",
+            "R4"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "guardian_assessment": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "level": {
+              "enum": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            },
+            "effects": {
+              "enum": [
+                "INTERNAL",
+                "EXTERNAL"
+              ]
+            },
+            "reversibility": {
+              "enum": [
+                "REVERSIBLE",
+                "NON_REVERSIBLE"
+              ]
+            },
+            "rule_table_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "matched_rules": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "level",
+            "effects",
+            "reversibility",
+            "rule_table_version",
+            "matched_rules"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "authorization": {
+      "type": "object",
+      "properties": {
+        "permission_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approval_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "policy_version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "permission_id",
+        "approval_id",
+        "policy_version"
+      ],
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": [
+            "PROPOSED",
+            "VALIDATED",
+            "AUTHORIZED",
+            "WAITING_APPROVAL",
+            "DENIED",
+            "EXPIRED",
+            "RESERVED",
+            "DISPATCHED",
+            "SUCCEEDED",
+            "FAILED",
+            "UNKNOWN",
+            "RECONCILED",
+            "FINALIZED",
+            "PAUSED",
+            "CANCELLED",
+            "COMPENSATION_PENDING",
+            "COMPENSATED"
+          ]
+        },
+        "retry_policy": {
+          "enum": [
+            "RECONCILE_BEFORE_RETRY",
+            "NO_RETRY",
+            "SAFE_RETRY"
+          ]
+        },
+        "logical_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "outcome": {
+          "enum": [
+            null,
+            "SUCCEEDED",
+            "FAILED",
+            "NOT_EXECUTED"
+          ]
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "logical_key",
+        "attempt",
+        "state",
+        "outcome",
+        "retry_policy"
+      ],
+      "additionalProperties": false
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "provider_receipt_expected": {
+          "type": "boolean"
+        },
+        "provider_event_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "provider_receipt_expected",
+        "provider_event_ref"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "action_id",
+    "requested_by",
+    "operation",
+    "risk_hint",
+    "guardian_assessment",
+    "authorization",
+    "execution",
+    "verification"
+  ],
+  "additionalProperties": false
+}

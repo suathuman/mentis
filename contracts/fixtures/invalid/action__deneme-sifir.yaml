@@ -1,0 +1,37 @@
+# GEÇERSİZ fixture — reddedilmeli. Neden: deneme numarası 1'den başlar (O-41)
+schema_version: 2
+action_id: ACT-EXAMPLE-001
+requested_by:
+  goal_id: GOAL-VENTURES-PROFIT
+  task_id: TASK-EXAMPLE-001
+  agent_id: sales_agent_alias
+operation:
+  tool: email.send
+  tool_manifest_version: 1
+  external_account_ref: business_mail_account
+  target_ref: authorized_contact_ref
+  encrypted_payload_ref: encrypted_ref
+  canonical_payload_hash: sha256:example_hash
+risk_hint: R3
+guardian_assessment:
+  level: R3
+  effects: EXTERNAL
+  reversibility: NON_REVERSIBLE
+  rule_table_version: 2
+  matched_rules:
+  - external_recipient
+  - irreversible_external
+authorization:
+  permission_id: relevant_permission
+  approval_id: approval_if_required
+  policy_version: relevant_version
+execution:
+  idempotency_key: unique_logical_action_key-1
+  logical_key: unique_logical_action_key
+  attempt: 0
+  state: PROPOSED
+  outcome: null
+  retry_policy: RECONCILE_BEFORE_RETRY
+verification:
+  provider_receipt_expected: true
+  provider_event_ref: null

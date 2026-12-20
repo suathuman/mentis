@@ -1,0 +1,252 @@
+schema_version: 1
+task_id: TASK-EVRIM-TESLIMAT-SONNET-001
+parent_task_id: null
+goal_id: GOAL-EVOLUTION
+project_id: EVO-OLCUM
+owner_domain: EVOLUTION
+objective: 'EVOLUTION ölçümü: teslimat seti v1, model claude-sonnet-5-5 (ilk deneme,
+  geri bildirimsiz)'
+inputs:
+  plan:
+  - op: compute
+    steps: 1
+    step_ms: 10
+  - op: model
+    key: kar
+    purpose: evolution_olcum
+    provider_id: claude_code_cli
+    model: claude-sonnet-5-5
+    instruction: 'solution.py adlı tek bir Python modülü yaz. Standart kütüphane dışında
+      bağımlılık kullanma.
+
+
+      İşlev: daily_net_profit(csv_text: str, fee_rate: float = 0.02) -> list[dict]
+
+
+      Girdi: bir e-ticaret mağazasının sipariş dökümü, CSV metni. Başlık satırı ve
+      sütunlar: order_id,date,revenue,supplier_cost,ad_spend,refunded
+
+      - date: YYYY-MM-DD. refunded: 0 ya da 1.
+
+      - Sayılarda ondalık ayırıcı nokta ya da virgül olabilir; virgüllü değer tırnak
+      içinde gelir (örn. "12,50").
+
+      - Boş satırlar atlanır. Yalnızca başlık varsa sonuç boş listedir.
+
+      - Zorunlu sütunlardan biri eksikse ValueError yükselt.
+
+
+      Kurallar (sipariş başına):
+
+      - İade edilen siparişte (refunded=1) gelir 0 sayılır; tedarikçi maliyeti ve
+      reklam harcaması yine düşülür.
+
+      - Ödeme komisyonu = gelir × fee_rate (iade edilen siparişte gelir 0 olduğu için
+      komisyon 0).
+
+      - Maliyet = supplier_cost + ad_spend + komisyon.
+
+
+      Çıktı: gün başına bir sözlük, tarihe göre artan sırada. Anahtarlar tam olarak:
+
+      - "date" (str), "orders" (o günkü sipariş sayısı, iadeler dahil, int),
+
+      - "revenue", "costs", "net_profit" (float, günlük toplamlar; toplandıktan SONRA
+      2 ondalığa yuvarlanır; net_profit = yuvarlanmamış gelir − yuvarlanmamış maliyet,
+      sonra yuvarlanır),
+
+      - "margin": net_profit / revenue, 4 ondalığa yuvarlanmış (yuvarlanmamış değerlerden
+      hesapla); günlük gelir 0 ise None.
+
+
+      Yanıtında yalnızca tek bir ```python kod bloğu olsun; açıklama yazma.'
+    max_output_tokens: 3000
+    as: y_kar
+  - op: model
+    key: sss
+    purpose: evolution_olcum
+    provider_id: claude_code_cli
+    model: claude-sonnet-5-5
+    instruction: 'solution.py adlı tek bir Python modülü yaz. Standart kütüphane dışında
+      bağımlılık kullanma.
+
+
+      Sınıf: FaqMatcher(faqs: list[dict], fallback: str | None = None, min_score:
+      float = 0.0)
+
+      Bir e-ticaret mağazasının müşteri mesajlarını sık sorulan sorularla eşleştirir
+      (WhatsApp botu için).
+
+
+      Her SSS kaydı: {"id": str, "question": str, "answer": str, "keywords": list[str]}.
+      "id", "answer" ve boş olmayan "keywords" zorunludur; eksikse ya da aynı id iki
+      kez gelirse kurucu ValueError yükseltir.
+
+
+      Normalleştirme (hem mesaja hem anahtar sözcüklere): küçük harfe çevir; Türkçe
+      harfleri ASCII karşılığına indir (ç→c, ğ→g, ı→i, İ→i, I→i, ö→o, ş→s, ü→u); sonra
+      yalnızca [a-z0-9] dizilerini sözcük olarak al (noktalama ve boşluk ayırıcıdır).
+
+
+      Eşleşme: bir anahtar sözcük (bir ya da birden çok sözcükten oluşabilir), normalleştirilmiş
+      sözcük dizisi mesajın sözcük dizisinde BİTİŞİK ve TAM sözcükler olarak geçiyorsa
+      eşleşmiştir (örn. "iade", "iadesiz" içinde eşleşmez).
+
+      Kaydın skoru = eşleşen anahtar sözcüklerin sözcük sayıları toplamı / kaydın
+      tüm anahtar sözcüklerinin sözcük sayıları toplamı. (Çok sözcüklü anahtar daha
+      çok ağırlık taşır.)
+
+
+      match(text: str) -> dict:
+
+      - En yüksek skorlu kaydı seçer; eşitlikte listede önce gelen kazanır.
+
+      - En iyi skor 0 ise ya da min_score''dan küçükse: {"id": None, "answer": fallback,
+      "score": 0.0}
+
+      - Aksi halde: {"id": kayıt id, "answer": kayıt answer, "score": 4 ondalığa yuvarlanmış
+      skor}
+
+      - Boş metin eşleşmez.
+
+
+      match_many(texts: list[str]) -> list[dict]: her metin için match sonucu, aynı
+      sırada.
+
+
+      stats() -> dict: o ana kadarki tüm match çağrıları için {"queries": toplam,
+      "matched": eşleşen, "unmatched": eşleşmeyen, "by_id": {id: eşleşme sayısı}}
+      (yalnızca en az bir kez eşleşen id''ler yer alır).
+
+
+      Yanıtında yalnızca tek bir ```python kod bloğu olsun; açıklama yazma.'
+    max_output_tokens: 3000
+    as: y_sss
+  - op: model
+    key: sure
+    purpose: evolution_olcum
+    provider_id: claude_code_cli
+    model: claude-sonnet-5-5
+    instruction: 'solution.py adlı tek bir Python modülü yaz. Standart kütüphane dışında
+      bağımlılık kullanma.
+
+
+      İşlev: parse_duration(text: str) -> int   (toplam saniye)
+
+
+      Bir süre ifadesini saniyeye çevirir. İfade, boşlukla ayrılmış ya da bitişik
+      yazılmış bir ya da daha çok "<sayı><birim>" parçasından oluşur; sayı ile birim
+      arasında boşluk olabilir.
+
+      Birimler (büyük/küçük harf duyarsız): gün: d, g, gün, gun, day, days · saat:
+      h, sa, saat, hour, hours · dakika: m, dk, dakika, min, mins · saniye: s, sn,
+      saniye, sec, secs
+
+      Sayı tam ya da ondalıklı olabilir; ondalık ayırıcı nokta ya da virgül (örn.
+      "1.5h", "1,5 saat"). Sonuç en yakın tam saniyeye yuvarlanır.
+
+      Örnekler: "1h 30m" → 5400 · "90s" → 90 · "2 saat 15 dk" → 8100 · "1g2sa" → 93600
+
+      Birimi olmayan yalın tam sayı (örn. "45") saniye sayılır.
+
+      Boş metin, tanınmayan birim, sayısız parça, negatif değer ya da aynı birimin
+      iki kez geçmesi durumunda ValueError yükselt.
+
+
+      Yanıtında yalnızca tek bir ```python kod bloğu olsun; açıklama yazma.'
+    max_output_tokens: 3000
+    as: y_sure
+  - op: model
+    key: kisiler
+    purpose: evolution_olcum
+    provider_id: claude_code_cli
+    model: claude-sonnet-5-5
+    instruction: 'solution.py adlı tek bir Python modülü yaz. Standart kütüphane dışında
+      bağımlılık kullanma.
+
+
+      İşlev: dedupe_contacts(rows: list[dict]) -> list[dict]
+
+
+      Bir müşteri listesindeki yinelenen kişileri birleştirir. Her satır: {"name":
+      str, "email": str, "phone": str}; alanlar boş dize olabilir ya da hiç bulunmayabilir
+      (boş sayılır).
+
+      Normalleştirme: e-posta baştaki/sondaki boşluklar atılıp küçük harfe çevrilir.
+      Telefonda rakam dışındaki her şey atılır; baştaki "00" atılır; sonra baştaki
+      tek "0" atılır ve başına "90" eklenir (Türkiye yerel yazımı); 10 haneli ve "5"
+      ile başlayan numaranın başına "90" eklenir. Sonuç rakam dizisidir (örn. "0532
+      111 22 33", "+90 532 111 22 33", "5321112233" → "905321112233").
+
+      İki satır, normalleştirilmiş e-postaları aynı ve boş değilse YA DA normalleştirilmiş
+      telefonları aynı ve boş değilse aynı kişidir. Bu ilişki geçişlidir (A~B ve B~C
+      ise üçü tek kişidir).
+
+      Birleştirme: grubun satırları girdi sırasına göre gezilir; her alan için ilk
+      boş olmayan değer alınır (name olduğu gibi ama baştaki/sondaki boşluk atılmış;
+      email ve phone normalleştirilmiş biçimde). Ek alan "sources": gruptaki satır
+      sayısı (int).
+
+      Hem e-postası hem telefonu boş olan satırlar birleştirilmez; her biri ayrı kişi
+      olarak kalır.
+
+      Çıktı sırası: her grubun girdideki İLK satırının sırasına göre.
+
+
+      Yanıtında yalnızca tek bir ```python kod bloğu olsun; açıklama yazma.'
+    max_output_tokens: 3000
+    as: y_kisiler
+  - op: model
+    key: slug
+    purpose: evolution_olcum
+    provider_id: claude_code_cli
+    model: claude-sonnet-5-5
+    instruction: 'solution.py adlı tek bir Python modülü yaz. Standart kütüphane dışında
+      bağımlılık kullanma.
+
+
+      İşlev: slugify_tr(text: str, max_len: int = 60) -> str
+
+
+      Türkçe bir ürün ya da sayfa başlığından URL parçası üretir.
+
+      Adımlar sırasıyla: (1) Türkçe harfleri çevir: ç→c, ğ→g, ı→i, İ→i, ö→o, ş→s,
+      ü→u (büyükleri de); "&" işaretini " ve " yap. (2) Küçük harfe çevir. (3) Aksanlı
+      diğer Latin harflerini aksansız karşılığına indir (é→e, ñ→n, â→a…). (4) [a-z0-9]
+      dışındaki her karakter dizisini tek bir "-" yap. (5) Baştaki ve sondaki "-"
+      işaretlerini at.
+
+      (6) Sonuç max_len karakterden uzunsa: max_len''i aşmayan en uzun, "-" ile ayrılmış
+      tam parçalardan oluşan öneke kısalt (parça ortasından kesme); ilk parça tek
+      başına max_len''den uzunsa o parçayı max_len karaktere kes.
+
+      Sonuç boşsa "urun" döndür. max_len 1''den küçükse ValueError yükselt.
+
+      Örnekler: "Çiçekli Midi Elbise — %20 İndirim!" → "cicekli-midi-elbise-20-indirim"
+      · "Kına & Düğün" → "kina-ve-dugun"
+
+
+      Yanıtında yalnızca tek bir ```python kod bloğu olsun; açıklama yazma.'
+    max_output_tokens: 3000
+    as: y_slug
+required_capabilities:
+- sample_steps
+- model_call
+requested_effects:
+- model_call
+external_communication: false
+dependencies:
+  task_ids: []
+  mode: ALL_REQUIRED
+success_criteria:
+  evaluator: sample_steps_evaluator
+  rule: hesap özeti yeniden hesaplanır
+evidence_required:
+- result_artifact
+resource_policy_ref: EVOLUTION-OLCUM
+time_limit: bounded
+retry_policy: RECONCILE_BEFORE_RETRY
+checkpoint_required: true
+authority_location: MAC
+state: CREATED
+state_version: 1

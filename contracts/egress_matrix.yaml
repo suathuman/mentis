@@ -1,0 +1,10 @@
+# Veri sınıfı × hedef matrisi — docs/05-guardian.md §5.11'in makinece okunur hâli [TASARIM — ADR-037].
+# Varsayılan değerlerdir; kullanıcı O-17 ile değiştirir (değişiklik R4). Sınıfı bilinmeyen veri RESTRICTED sayılır.
+version: 1
+unknown_class_treated_as: RESTRICTED
+named_providers_for_confidential: [claude_code_cli]     # O-17 / ADR-063 (kullanıcı 11.11.2026'da kararı sisteme bıraktı); boşken CONFIDENTIAL hiçbir sağlayıcıya gitmez
+matrix:
+  PUBLIC:       {local: ALLOW, model_provider: ALLOW,            fetch_query: ALLOW,            external_action: PERMISSION}
+  INTERNAL:     {local: ALLOW, model_provider: ALLOWLISTED,      fetch_query: NO_PERSONAL_DATA, external_action: PERMISSION}
+  CONFIDENTIAL: {local: ALLOW, model_provider: NAMED_ONLY,       fetch_query: DENY,             external_action: EXPLICIT_PERMISSION}
+  RESTRICTED:   {local: ALLOW, model_provider: DENY,             fetch_query: DENY,             external_action: PER_ACTION_APPROVAL_R4}

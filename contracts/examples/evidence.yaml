@@ -1,0 +1,20 @@
+schema_version: 1
+evidence_id: EVD-EXAMPLE-001
+claim_id: CLM-EXAMPLE-001
+claim_type: SOURCE_CLAIM        # OBSERVATION | SOURCE_CLAIM | USER_INSTRUCTION | INFERENCE | FORECAST | HYPOTHESIS | DECISION
+source_ref: SRC-EXAMPLE
+retrieved_at: "2026-11-10T12:00:00Z"
+source_published_at: "2026-11-10T12:00:00Z"
+valid_from: "2026-11-10T12:00:00Z"
+valid_to: null
+content_hash: sha256:example_hash
+extract_location: "section/paragraph reference"
+independence_group: GROUP-EXAMPLE     # aynı kökten gelen kopyalar tek grupta
+source_reliability: PENDING_EVALUATION
+confidence_method: independent_source_count_and_recency
+privacy_license: {personal_data: false, redistribution_allowed: false}
+contradictions: []
+verified_by: evidence_evaluator
+verification_at: "2026-11-10T12:00:00Z"
+supersedes: null
+retention: RESEARCH_DEFAULT

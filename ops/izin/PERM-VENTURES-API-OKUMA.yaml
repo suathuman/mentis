@@ -1,0 +1,49 @@
+# Salt-okuma kamu API sorguları (ADR-148; MBS-012 §3). Kullanıcı imzalar: bash ~/Mentis/imza-paketi-2/imzala.sh
+# Vermediği: dış iletişim, yayın, hesap, ödeme, kişisel veri, kimlik bilgisi, listede olmayan uç nokta. Guardian riski kendisi türetir
+# (dış hedef → en az R3; ilk kez kullanılan uç nokta bir kez onay ister).
+schema_version: 2
+permission_id: PERM-VENTURES-API-OKUMA
+version: 1
+issuer: USER
+subject:
+  domain: VENTURES
+  roles:
+  - sample_agent
+  goal_ids:
+  - GOAL-VENTURES-PROFIT
+resource:
+  provider: public_api
+  account_ref: public
+  resource_types:
+  - public_api_endpoint
+  targets:
+  - osv:/v1/query
+  - osv:/v1/querybatch
+  - ted:/v3/notices/search
+  - usaspending:/api/v2/search/spending_by_award/
+actions_allowed:
+- read_query
+actions_denied:
+- send_message
+- publish
+- contract_sign
+- transfer_money
+- delete_account
+- change_permissions
+data:
+  maximum_sensitivity: PUBLIC
+  purpose: ventures_arastirma
+  external_transfer: true
+limits:
+  calls_per_day: 100
+  total_cost_chf: 0
+  concurrency: 1
+  auto_risk_ceiling: R2
+validity:
+  from: '2026-11-19T15:00:00Z'
+  until: '2027-02-19T15:00:00Z'
+  revocable: true
+  require_recheck: true
+audit:
+  redact_secrets: true
+  log_decision: true

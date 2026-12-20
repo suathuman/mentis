@@ -1,0 +1,35 @@
+# GEÇERSİZ fixture — reddedilmeli. Neden: tek yazma otoritesi: MAC veya CLOUD
+schema_version: 1
+task_id: TASK-EXAMPLE
+parent_task_id: null
+goal_id: GOAL-VENTURES-PROFIT
+project_id: VEN-EXAMPLE
+owner_domain: VENTURES
+objective: İzinli kaynaklardan açık ve gerçek satın alma talebi araştır
+inputs:
+  source_refs: []
+  snapshot_version: 1
+required_capabilities:
+- public_research
+- evidence_analysis
+requested_effects:
+- read_authorized_sources
+- write_internal_artifacts
+external_communication: false
+dependencies:
+  task_ids: []
+  mode: ALL_REQUIRED
+success_criteria:
+  evaluator: opportunity_evidence_evaluator
+  rule: Her fırsat kaydı en az bir doğrulanmış kaynak kanıtına bağlı
+evidence_required:
+- opportunity_records
+- source_evidence
+- duplicate_report
+resource_policy_ref: VEN-RESEARCH
+time_limit: bounded
+retry_policy: SAFE_IDEMPOTENT_RESEARCH
+checkpoint_required: true
+authority_location: BOTH
+state: CREATED
+state_version: 1

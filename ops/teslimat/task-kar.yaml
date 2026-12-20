@@ -1,0 +1,157 @@
+schema_version: 1
+task_id: TASK-TESLIMAT-KAR-001
+parent_task_id: null
+goal_id: GOAL-VENTURES-PROFIT
+project_id: VEN-TESLIMAT
+owner_domain: VENTURES
+objective: 'Teslimat kanıtı: sipariş dökümünden günlük net kâr hesaplayan modül (kabul
+  testleri modele gösterilmez)'
+inputs:
+  delivery:
+    spec: 'solution.py adlı tek bir Python modülü yaz. Standart kütüphane dışında
+      bağımlılık kullanma.
+
+
+      İşlev: daily_net_profit(csv_text: str, fee_rate: float = 0.02) -> list[dict]
+
+
+      Girdi: bir e-ticaret mağazasının sipariş dökümü, CSV metni. Başlık satırı ve
+      sütunlar: order_id,date,revenue,supplier_cost,ad_spend,refunded
+
+      - date: YYYY-MM-DD. refunded: 0 ya da 1.
+
+      - Sayılarda ondalık ayırıcı nokta ya da virgül olabilir; virgüllü değer tırnak
+      içinde gelir (örn. "12,50").
+
+      - Boş satırlar atlanır. Yalnızca başlık varsa sonuç boş listedir.
+
+      - Zorunlu sütunlardan biri eksikse ValueError yükselt.
+
+
+      Kurallar (sipariş başına):
+
+      - İade edilen siparişte (refunded=1) gelir 0 sayılır; tedarikçi maliyeti ve
+      reklam harcaması yine düşülür.
+
+      - Ödeme komisyonu = gelir × fee_rate (iade edilen siparişte gelir 0 olduğu için
+      komisyon 0).
+
+      - Maliyet = supplier_cost + ad_spend + komisyon.
+
+
+      Çıktı: gün başına bir sözlük, tarihe göre artan sırada. Anahtarlar tam olarak:
+
+      - "date" (str), "orders" (o günkü sipariş sayısı, iadeler dahil, int),
+
+      - "revenue", "costs", "net_profit" (float, günlük toplamlar; toplandıktan SONRA
+      2 ondalığa yuvarlanır; net_profit = yuvarlanmamış gelir − yuvarlanmamış maliyet,
+      sonra yuvarlanır),
+
+      - "margin": net_profit / revenue, 4 ondalığa yuvarlanmış (yuvarlanmamış değerlerden
+      hesapla); günlük gelir 0 ise None.
+
+
+      Yanıtında yalnızca tek bir ```python kod bloğu olsun; açıklama yazma.'
+    acceptance_tests: "import pytest\nfrom solution import daily_net_profit\n\nHEAD\
+      \ = \"order_id,date,revenue,supplier_cost,ad_spend,refunded\\n\"\n\n\ndef test_single_order():\n\
+      \    out = daily_net_profit(HEAD + \"1,2026-11-01,100.00,40.00,10.00,0\\n\"\
+      )\n    assert out == [{\"date\": \"2026-11-01\", \"orders\": 1, \"revenue\"\
+      : 100.0, \"costs\": 52.0, \"net_profit\": 48.0, \"margin\": 0.48}]\n\n\ndef\
+      \ test_groups_by_day_and_sorts():\n    out = daily_net_profit(HEAD + \"3,2026-11-02,50,20,5,0\\\
+      n1,2026-11-01,100,40,10,0\\n2,2026-11-01,200,90,30,0\\n\")\n    assert [r[\"\
+      date\"] for r in out] == [\"2026-11-01\", \"2026-11-02\"]\n    assert out[0][\"\
+      orders\"] == 2 and out[0][\"revenue\"] == 300.0 and out[0][\"costs\"] == 176.0\
+      \ and out[0][\"net_profit\"] == 124.0\n    assert out[0][\"margin\"] == round(124\
+      \ / 300, 4)\n\n\ndef test_refund_zeroes_revenue_but_keeps_costs():\n    out\
+      \ = daily_net_profit(HEAD + \"1,2026-11-01,100,40,10,1\\n\")\n    assert out\
+      \ == [{\"date\": \"2026-11-01\", \"orders\": 1, \"revenue\": 0.0, \"costs\"\
+      : 50.0, \"net_profit\": -50.0, \"margin\": None}]\n\n\ndef test_custom_fee_rate_and_decimal_comma():\n\
+      \    out = daily_net_profit(HEAD + '1,2026-11-01,\"12,50\",\"4,25\",0,0\\n',\
+      \ fee_rate=0.1)\n    assert out[0][\"revenue\"] == 12.5 and out[0][\"costs\"\
+      ] == 5.5 and out[0][\"net_profit\"] == 7.0\n\n\ndef test_blank_lines_and_empty_input():\n\
+      \    assert daily_net_profit(HEAD) == []\n    assert len(daily_net_profit(HEAD\
+      \ + \"\\n1,2026-11-01,10,1,1,0\\n\\n\")) == 1\n\n\ndef test_missing_column_raises():\n\
+      \    with pytest.raises(ValueError):\n        daily_net_profit(\"order_id,date,revenue\\\
+      n1,2026-11-01,10\\n\")\n\n\ndef test_rounding_to_cents():\n    out = daily_net_profit(HEAD\
+      \ + \"1,2026-11-01,33.33,10.111,0,0\\n\")\n    assert out[0][\"costs\"] == 10.78\
+      \ and out[0][\"net_profit\"] == 22.55\n"
+    skill_areas:
+    - data
+    - ecommerce
+    - python
+    - automation
+  plan:
+  - op: compute
+    steps: 1
+    step_ms: 10
+  - op: deliver
+    key: kar
+    purpose: ventures_teslimat
+    instruction: 'solution.py adlı tek bir Python modülü yaz. Standart kütüphane dışında
+      bağımlılık kullanma.
+
+
+      İşlev: daily_net_profit(csv_text: str, fee_rate: float = 0.02) -> list[dict]
+
+
+      Girdi: bir e-ticaret mağazasının sipariş dökümü, CSV metni. Başlık satırı ve
+      sütunlar: order_id,date,revenue,supplier_cost,ad_spend,refunded
+
+      - date: YYYY-MM-DD. refunded: 0 ya da 1.
+
+      - Sayılarda ondalık ayırıcı nokta ya da virgül olabilir; virgüllü değer tırnak
+      içinde gelir (örn. "12,50").
+
+      - Boş satırlar atlanır. Yalnızca başlık varsa sonuç boş listedir.
+
+      - Zorunlu sütunlardan biri eksikse ValueError yükselt.
+
+
+      Kurallar (sipariş başına):
+
+      - İade edilen siparişte (refunded=1) gelir 0 sayılır; tedarikçi maliyeti ve
+      reklam harcaması yine düşülür.
+
+      - Ödeme komisyonu = gelir × fee_rate (iade edilen siparişte gelir 0 olduğu için
+      komisyon 0).
+
+      - Maliyet = supplier_cost + ad_spend + komisyon.
+
+
+      Çıktı: gün başına bir sözlük, tarihe göre artan sırada. Anahtarlar tam olarak:
+
+      - "date" (str), "orders" (o günkü sipariş sayısı, iadeler dahil, int),
+
+      - "revenue", "costs", "net_profit" (float, günlük toplamlar; toplandıktan SONRA
+      2 ondalığa yuvarlanır; net_profit = yuvarlanmamış gelir − yuvarlanmamış maliyet,
+      sonra yuvarlanır),
+
+      - "margin": net_profit / revenue, 4 ondalığa yuvarlanmış (yuvarlanmamış değerlerden
+      hesapla); günlük gelir 0 ise None.
+
+
+      Yanıtında yalnızca tek bir ```python kod bloğu olsun; açıklama yazma.'
+    max_attempts: 3
+    max_output_tokens: 2500
+    as: teslim
+required_capabilities:
+- sample_steps
+- model_call
+requested_effects:
+- model_call
+external_communication: false
+dependencies:
+  task_ids: []
+  mode: ALL_REQUIRED
+success_criteria:
+  evaluator: sample_steps_evaluator
+  rule: hesap özeti yeniden hesaplanır
+evidence_required:
+- result_artifact
+resource_policy_ref: VENTURES-TESLIMAT
+time_limit: bounded
+retry_policy: RECONCILE_BEFORE_RETRY
+checkpoint_required: true
+authority_location: MAC
+state: CREATED
+state_version: 1

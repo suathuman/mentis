@@ -1,0 +1,20 @@
+schema_version: 1
+capability_id: CAP-SHOPIFY-SYNC-EXAMPLE
+version: 1
+owner: MENTIS
+functionality: "Sınırlı stok veri eşitleme prototipi"
+input_schema_ref: contracts/tools/shopify_sync_input_v1.json
+output_schema_ref: contracts/tools/shopify_sync_output_v1.json
+required_permissions: [authorized_shopify_test_account]
+sensitivity_limit: CONFIDENTIAL
+execution_environment: isolated_test_worker
+dependencies: [versioned_component_refs]
+provenance: [source_docs, tested_code_commit]
+license_terms: review_required
+verification:
+  tests: [contract, unit, integration, failure, security]
+  independent_review: required_for_high_impact
+operating_limits: [cost, rate, scope, reversibility]
+known_failure_modes: []
+rollback_version: previous_verified
+status: CANDIDATE

@@ -1,0 +1,13 @@
+# TASLAK — verilmedi. Dar kapsam: tek host + tek yol, salt okunur GET, 30 gün, günde 12 istek, ücret 0.
+schema_version: 2
+permission_id: PERM-VENTURES-FETCH-US-CENSUS
+version: 1
+issuer: USER
+subject: {domain: VENTURES, roles: [sample_agent], goal_ids: [GOAL-VENTURES-PROFIT]}
+resource: {provider: SRC-US-CENSUS, account_ref: public, resource_types: [web_source], targets: ["web:api.census.gov/data/"]}
+actions_allowed: [fetch]
+actions_denied: [send_message, publish, contract_sign, transfer_money, delete_account, change_permissions]
+data: {maximum_sensitivity: PUBLIC, purpose: ventures_kesif, external_transfer: true}
+limits: {calls_per_day: 12, total_cost_chf: 0, concurrency: 1, auto_risk_ceiling: R1}
+validity: {from: null, until: null, days: 30, revocable: true, require_recheck: true}
+audit: {redact_secrets: true, log_decision: true}

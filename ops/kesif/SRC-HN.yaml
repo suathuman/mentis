@@ -1,0 +1,31 @@
+schema_version: 1
+source_id: SRC-HN
+version: 1
+name: Hacker News resmî API (Firebase)
+official_url: https://github.com/HackerNews/API
+category: COMMUNITY
+official: false
+scheme: https
+allowed_hosts:
+- hacker-news.firebaseio.com
+path_prefixes:
+- /v0/
+auth_mode: NONE
+usage_terms_ref: 'github.com/HackerNews/API README, 11.11.2026''da okundu: ''There
+  is currently no rate limit.''; kimlik gerekmez; depo lisansı MIT'
+personal_data_basis: LEGITIMATE_INTEREST
+rate_limit_per_minute: 40
+cost_model:
+  unit: per_request
+  estimate_chf: 0
+retention_allowed: true
+redistribution_allowed: false
+reliability: MEDIUM
+independence_group: GROUP-HN
+owner_scope:
+  domain: VENTURES
+  project_id: null
+result_data_class: PUBLIC
+last_verified_at: '2026-11-11T14:14:39Z'
+next_review_at: '2026-12-11T14:14:39Z'
+status: APPROVED_FOR_SCOPE

@@ -1,0 +1,25 @@
+# GEÇERSİZ fixture — reddedilmeli. Neden: izinli alan (host) listesi boş olamaz
+schema_version: 1
+source_id: SRC-EXAMPLE-TENDERS
+version: 1
+name: "Örnek resmî ihale kaynağı"
+official_url: "https://tenders.example.invalid/"
+category: OFFICIAL_TENDER
+official: true
+scheme: https
+allowed_hosts: []
+path_prefixes: [/v1/notices]
+auth_mode: NONE                                  # Fetch kimlik bilgisi taşımaz; kimlik gerektiren kaynak Action'dır
+usage_terms_ref: PENDING_TERMS_READ              # koşullar resmî dokümandan okunmadan kaynak kullanılamaz (G15)
+personal_data_basis: PENDING_TERMS_READ
+rate_limit_per_minute: PENDING_TERMS_READ
+cost_model: {unit: per_request, estimate_chf: PENDING_TERMS_READ}
+retention_allowed: PENDING_TERMS_READ
+redistribution_allowed: PENDING_TERMS_READ
+reliability: PENDING_EVALUATION
+independence_group: GROUP-EXAMPLE-TENDERS
+owner_scope: {domain: VENTURES, project_id: null}
+result_data_class: PUBLIC
+last_verified_at: null
+next_review_at: null
+status: DISCOVERED                               # yalnızca APPROVED_FOR_SCOPE / MONITORED / REVIEWED kullanılabilir

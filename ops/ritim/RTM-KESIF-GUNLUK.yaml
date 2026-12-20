@@ -1,0 +1,12 @@
+# Ritim kaydı (ADR-074). Kullanıcının imzalı kontrol değişikliğiyle kaydedilir: mentis rhythm add <dosya>
+rhythm_id: RTM-KESIF-GUNLUK
+version: 1
+goal_id: GOAL-VENTURES-PROFIT
+domain: VENTURES
+purpose: Kayıtlı üç kaynaktan günde bir kez yeni talep sinyallerini okumak; yalnızca okuma, model ve harcama yok.
+cadence:
+  every: daily
+  not_before_hour: 7
+generator: kesif_gunluk
+max_cost_rappen_per_run: 0
+enabled: true

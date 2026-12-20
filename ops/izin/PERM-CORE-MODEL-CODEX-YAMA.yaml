@@ -1,0 +1,47 @@
+# O-2 (kullanıcı onayı MBS-009 §2, 18.11.2026): yalnız patch_propose için CORE'da Codex. İmza: bash ops/izin/o2-imzala.sh (v16 canlıya alındıktan sonra)
+# Kapsam dışı: web araştırması, canlıya yama uygulama, dosya yazma, yeni sağlayıcı, pay/bütçe artışı. CHF 1 = izin dönemi boyunca toplam üst sınır.
+# Not: Gateway bu izni CORE'daki bütün Codex model çağrılarına uygular; "yalnız patch_propose" sınırını CORE planlarında Codex'in yalnız
+# patch_propose adımında seçilmesi sağlar (domains/evolution/patchwork.task_plan provider_id). Başka CORE planı Codex seçmez [denetlendi 18.11].
+schema_version: 2
+permission_id: PERM-CORE-MODEL-CODEX-YAMA
+version: 1
+issuer: USER
+subject:
+  domain: CORE
+  roles:
+  - sample_agent
+  goal_ids:
+  - GOAL-CORE
+resource:
+  provider: openai_codex_cli
+  account_ref: chatgpt_codex_local
+  resource_types:
+  - model
+  targets:
+  - model:*
+actions_allowed:
+- model_call
+actions_denied:
+- send_message
+- publish
+- contract_sign
+- transfer_money
+- delete_account
+- change_permissions
+data:
+  maximum_sensitivity: INTERNAL
+  purpose: yalniz:patch_propose
+  external_transfer: true
+limits:
+  calls_per_day: 40
+  total_cost_chf: 1
+  concurrency: 1
+  auto_risk_ceiling: R2
+validity:
+  from: '2026-11-18T19:00:00Z'
+  until: '2026-12-18T19:00:00Z'
+  revocable: true
+  require_recheck: true
+audit:
+  redact_secrets: true
+  log_decision: true

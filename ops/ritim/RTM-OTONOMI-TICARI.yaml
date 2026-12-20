@@ -1,0 +1,12 @@
+# Ritim kaydı (ADR-074, ADR-140 §ticari). Soru yalnız izinli yapısal alanlardan; Guardian çıkış denetimi; PUBLIC araştırma sağlayıcısı.
+rhythm_id: RTM-OTONOMI-TICARI
+version: 1
+goal_id: GOAL-VENTURES-PROFIT
+domain: VENTURES
+purpose: 'Odak kararlarından A sınıfı ticari doğrulamayı (fiyat ve ödeme kanıtı araştırması) göreve çevirmek; on iki saatte bir.'
+cadence:
+  every: interval
+  minutes: 720
+generator: otonomi_ticari
+max_cost_rappen_per_run: 60
+enabled: true

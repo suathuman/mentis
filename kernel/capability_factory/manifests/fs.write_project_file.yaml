@@ -1,0 +1,15 @@
+schema_version: 2
+tool_id: fs.write_project_file
+version: 1
+owner: kernel/capability_factory
+provider: local_fs
+permission_action: write_project_file
+effect_class: INTERNAL_WRITE
+external: false
+reversibility: REVERSIBLE            # önceki içerik saklanır
+max_data_class: CONFIDENTIAL
+target_types: [project_file]
+cost_model: {unit: per_call, estimate_chf: 0}
+idempotency_support: NATURAL         # aynı içerik aynı dosya: tekrar yazmak sonucu değiştirmez
+reconcile_method: compare_file_hash
+default_risk_floor: R2

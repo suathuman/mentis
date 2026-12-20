@@ -1,0 +1,12 @@
+schema_version: 1
+approval_id: APR-EXAMPLE-001
+approver_identity: USER
+auth_method: LOCAL_REAUTH          # LOCAL_REAUTH | PASSKEY_REMOTE (R4 için yalnızca LOCAL_REAUTH)
+device_id: mac_primary
+action_id: ACT-EXAMPLE-001
+canonical_payload_hash: sha256:example_hash
+policy_version: relevant_version
+issued_at: "2026-11-10T12:00:00Z"
+expires_at: "2026-11-10T12:10:00Z"
+single_use: true
+signature: device_key_signature

@@ -1,0 +1,13 @@
+# Ritim kaydı (ADR-074, ADR-140). Yerel işlem; model ve harcama yok.
+rhythm_id: RTM-OTONOMI-ISLE
+version: 1
+goal_id: GOAL-CORE
+domain: CORE
+purpose: Otonomi görevinin çıktısını kodla doğrulayıp sonuç, ders ve sonraki kararı yazmak; yerel işlem, model ve harcama yok.
+cadence:
+  every: interval
+  minutes: 360
+generator: otonomi_isle
+max_cost_rappen_per_run: 0
+enabled: true
+after: RTM-OTONOMI

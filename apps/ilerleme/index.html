@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MENTIS — İlerleme</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1b19;--muted:#6b675f;--line:#e2dfd6;--ok:#1f7a4d;--okbg:#e3f3ea;--bad:#b3261e;--badbg:#fbe6e4;--act:#b45f06;--actbg:#fdf0dc;--next:#2b5fa8;--nextbg:#e5eefa;--wait:#7a3fa0;--waitbg:#f1e7f8;--plan:#77736b;--planbg:#eeece6}
+@media (prefers-color-scheme:dark){:root{--bg:#141412;--card:#1e1d1a;--ink:#ecebe6;--muted:#a09c92;--line:#33312c;--ok:#6fcf9b;--okbg:#17301f;--bad:#ff8a80;--badbg:#3a1a18;--act:#f2b866;--actbg:#3a2a10;--next:#8db7f0;--nextbg:#182840;--wait:#cf9cee;--waitbg:#2c1c3a;--plan:#a09c92;--planbg:#2a2925}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+h1{font-size:22px;margin:0;letter-spacing:.02em}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:28px 0 10px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.now{border-left:5px solid var(--act);margin-top:14px}
+.now .t{font-size:20px;font-weight:600;margin:2px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--act);margin-right:8px;animation:p 1.6s infinite}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.kpi .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--planbg);overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--ok)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.done{color:var(--ok);background:var(--okbg)} .active{color:var(--act);background:var(--actbg)} .next{color:var(--next);background:var(--nextbg)}
+.waiting_user{color:var(--wait);background:var(--waitbg)} .planned{color:var(--plan);background:var(--planbg)} .badt{color:var(--bad);background:var(--badbg)}
+.phase{margin-top:12px} .phase>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.phase>summary::-webkit-details-marker{display:none}
+.phase .pt{font-size:17px;font-weight:650}
+.step{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:4px 16px;grid-template-columns:1fr}
+.step.cur{background:var(--actbg);margin:0 -16px;padding:12px 16px;border-radius:8px}
+.step .h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step .ti{font-weight:650}
+.step dl{margin:4px 0 0;display:grid;grid-template-columns:150px 1fr;gap:3px 12px}
+.step dt{color:var(--muted);font-size:13px} .step dd{margin:0}
+@media (max-width:640px){.step dl{grid-template-columns:1fr}.step dt{margin-top:4px}}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)} .chk:first-child{border-top:0}
+ul{margin:6px 0 0;padding-left:20px} li{margin:3px 0}
+.log{max-height:340px;overflow:auto;font-size:13px}
+.log div{padding:4px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:76px 1fr;gap:8px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.stale{color:var(--bad);font-weight:600}
+.cols{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>MENTIS — İlerleme</h1><div class="muted small" id="mission"></div></div>
+  <div><a href="/universe" style="color:inherit;border:1px solid var(--line);border-radius:8px;padding:5px 10px;text-decoration:none;font-size:13px">3B Universe</a> <span class="small muted" id="fresh">bağlanıyor…</span></div>
+</header>
+
+<div class="card now" data-testid="now">
+  <div class="small muted"><span class="dot"></span>ŞU AN</div>
+  <div class="t" id="now-text">—</div>
+  <div class="small muted" id="now-meta"></div>
+</div>
+
+<h2>Hedefe göre durum</h2>
+<div class="grid" id="kpis"></div>
+<div class="small muted" id="target-note" style="margin-top:8px"></div>
+
+<h2>Denetimler — hatalar gerçekten kontrol edildi mi?</h2>
+<div class="cols">
+  <div class="card" id="checks" data-testid="checks"></div>
+  <div class="card"><b>Her adımda uygulanan kurallar</b><ul id="rules"></ul></div>
+</div>
+
+<h2>Adımlar — ne yapıldı, neden, hedefi nasıl etkiliyor, ne kaldı</h2>
+<div class="card small" id="summary"></div>
+<div id="phases"></div>
+
+<h2>Dijital ayak izin — ne alındı, ne eksik</h2>
+<div class="card" id="footprint" data-testid="footprint"></div>
+
+<h2>Senden beklenenler</h2>
+<div class="card" id="waiting"></div>
+
+<div class="cols">
+  <div><h2>Canlı günlük</h2><div class="card log" id="log" data-testid="log"></div></div>
+  <div><h2>Son kayıtlar (yerel Git) ve kurulum</h2><div class="card small" id="git"></div></div>
+</div>
+</div>
+<script>
+const L = {done:"Tamamlandı", active:"Şu an", next:"Sıradaki", waiting_user:"Seni bekliyor", planned:"Planlı"};
+const TIER = {};
+function el(tag, attrs, ...kids){const e=document.createElement(tag);for(const k in (attrs||{})){if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}
+  for(const c of kids){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+const hm = s => s ? new Date(s).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}) : "";
+const dt = s => s ? new Date(s).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "";
+const chf = n => n==null ? "bilinmiyor" : "CHF "+Number(n).toLocaleString("de-CH",{minimumFractionDigits:2});
+function ago(s){const m=Math.floor((Date.now()-new Date(s))/60000);return m<1?"az önce":m<60?m+" dk önce":Math.floor(m/60)+" sa "+(m%60)+" dk önce";}
+const openState = {};
+let lastOk = 0;
+
+function render(s){
+  if(s.error){document.getElementById("now-text").textContent=s.error;return;}
+  (s.tiers||[]).forEach(t=>TIER[t[0]]=t[1]);
+  document.getElementById("mission").textContent=s.mission;
+  document.getElementById("now-text").textContent=s.now.text;
+  document.getElementById("now-meta").textContent=(s.now.step_id?"Adım "+s.now.step_id+" · ":"")+"başladı "+hm(s.now.since)+" ("+ago(s.now.since)+")";
+  const steps=s.phases.flatMap(p=>p.steps), done=steps.filter(x=>x.status==="done").length, t=s.targets, lv=s.live.install;
+  const kp=document.getElementById("kpis");kp.replaceChildren(
+    kpi("Adımlar", done+" / "+steps.length, done/steps.length, "tamamlanan adım"),
+    kpi("Doğrulanmış aylık kâr", chf(t.verified_profit_chf), t.verified_profit_chf/t.profit_day90_chf, "hedef: 90. gün "+chf(t.profit_day90_chf)+" · 180. gün "+chf(t.profit_day180_chf)),
+    kpi("Bu ayki harcama", chf(lv.spent_chf), (lv.spent_chf||0)/t.spend_cap_chf, "tavan "+chf(t.spend_cap_chf)+" (her şey dahil)"),
+    kpi("Değeri kanıtlanan adım", steps.filter(x=>x.tier==="value_verified"&&x.status==="done").length+" / "+steps.length, 0, "para ya da hedefle kanıtlanmış"));
+  document.getElementById("target-note").textContent=t.note;
+
+  const names={sartname:"Şartname tutarlılığı",lint:"Kod denetimi (lint)",testler:"Tüm testler"};
+  const ck=document.getElementById("checks");ck.replaceChildren();
+  for(const k of ["sartname","lint","testler"]){const c=(s.checks||{})[k];
+    const stale=c&&c.commit&&s.live.head&&c.commit!==s.live.head;
+    ck.append(el("div",{class:"chk","data-testid":"check-"+k},
+      el("span",{class:"tag "+(!c?"planned":c.ok?"done":"badt")},!c?"KOŞMADI":c.ok?"GEÇTİ":"BAŞARISIZ"),
+      el("div",{},el("b",{},names[k]),el("div",{class:"small muted"},c?c.detail:"henüz kayıt yok"),
+        c?el("div",{class:"small "+(stale?"stale":"muted")},dt(c.at)+(stale?" — bu denetimden sonra kod değişti; yeniden koşmalı":" · şu anki kodun tamamına karşı koştu")):null)));}
+  if(s.live.dirty_files) ck.append(el("div",{class:"chk small"},el("span",{class:"tag active"},"SÜRÜYOR"),el("div",{},s.live.dirty_files+" dosyada henüz kaydedilmemiş değişiklik var; kayıttan önce denetim yeniden koşar.")));
+  document.getElementById("rules").replaceChildren(...s.rules.map(r=>el("li",{},r)));
+
+  const cnt=k=>steps.filter(x=>x.status===k).length;
+  document.getElementById("summary").replaceChildren(
+    ...["done","active","next","planned","waiting_user"].filter(k=>cnt(k)).flatMap(k=>[el("span",{class:"tag "+k},L[k]+": "+cnt(k))," "]),
+    el("span",{class:"muted"}," · Kademeler: "+(s.tiers||[]).map(t=>t[1]).join(" → ")));
+  const ph=document.getElementById("phases");
+  ph.querySelectorAll("details").forEach(d=>openState[d.dataset.id]=d.open);
+  ph.replaceChildren(...s.phases.map(p=>{
+    const d=p.steps.filter(x=>x.status==="done").length, hasCur=p.steps.some(x=>x.status==="active"||x.status==="next");
+    const det=el("details",{class:"card phase","data-id":p.id},
+      el("summary",{},el("div",{},el("div",{class:"pt"},p.title),el("div",{class:"small muted"},p.summary)),
+        el("span",{class:"tag "+(d===p.steps.length?"done":hasCur?"active":"planned")},d+" / "+p.steps.length)),
+      ...p.steps.map(x=>el("div",{class:"step"+(x.id===s.now.step_id?" cur":""),"data-testid":"step-"+x.id},
+        el("div",{class:"h"},el("span",{class:"tag "+x.status},L[x.status]),el("span",{class:"ti"},x.id+" · "+x.title),el("span",{class:"tag planned"},x.area)),
+        el("dl",{},el("dt",{},"Amacı"),el("dd",{},x.purpose),el("dt",{},"Hedefe etkisi"),el("dd",{},x.impact),
+          el("dt",{},"Nasıl kontrol edildi"),el("dd",{},x.verify),el("dt",{},"Kademe"),el("dd",{},x.status==="done"||x.status==="active"?(TIER[x.tier]||x.tier):"henüz başlamadı"),
+          x.note?el("dt",{},"Açık kalan"):null,x.note?el("dd",{},x.note):null))));
+    det.open = p.id in openState ? openState[p.id] : hasCur; return det;}));
+
+  document.getElementById("waiting").replaceChildren(...(s.waiting_user.length?s.waiting_user.map(w=>el("div",{class:"chk"},el("span",{class:"tag waiting_user"},w.id),
+    el("div",{},el("b",{},w.text),el("div",{class:"small muted"},"Neden: "+w.why),el("div",{class:"small muted"},"Etkisi: "+w.blocks)))):[el("div",{class:"muted"},"Bekleyen bir şey yok.")]));
+
+  const fp=s.footprint, FC={"alındı":"done","sürüyor":"active","eksik":"badt"};
+  if(fp){const n=k=>fp.items.filter(i=>i.status===k).length;
+    document.getElementById("footprint").replaceChildren(el("div",{class:"small muted",style:"margin-bottom:6px"},fp.note),
+      el("div",{style:"margin-bottom:6px"},el("span",{class:"tag done"},"Alındı: "+n("alındı"))," ",el("span",{class:"tag active"},"Sürüyor: "+n("sürüyor"))," ",el("span",{class:"tag badt"},"Eksik: "+n("eksik"))),
+      ...fp.items.map(i=>el("div",{class:"chk"},el("span",{class:"tag "+FC[i.status]},i.status.toLocaleUpperCase("tr")),el("div",{},el("b",{},i.name),el("div",{class:"small muted"},i.how)))));}
+  document.getElementById("log").replaceChildren(...s.log.slice().reverse().map(e=>el("div",{},el("span",{class:"muted mono"},hm(e.at)),
+    el("span",{class:e.kind==="check_bad"?"stale":""},e.text))));
+  document.getElementById("git").replaceChildren(
+    el("div",{},"Onay kipi: ",el("b",{},lv.profile)," · durdurma: "+lv.stop),
+    el("div",{},"Denetim kaydı: "+lv.audit),el("div",{},"Son yedek: "+dt(lv.last_backup)),
+    el("div",{class:lv.recovery_key_pending?"stale":"muted"},lv.recovery_key_pending?"Kurtarma anahtarı dosyası hâlâ duruyor (U1)":"Kurtarma anahtarı dosyası kaldırılmış"),
+    el("hr",{style:"border:0;border-top:1px solid var(--line);margin:10px 0"}),
+    ...s.live.commits.map(c=>el("div",{style:"padding:3px 0"},el("span",{class:"mono muted"},c.hash+" "+dt(c.at)+" "),c.subject)));
+}
+function kpi(label,value,frac,sub){return el("div",{class:"card kpi"},el("div",{class:"small muted"},label),el("div",{class:"v"},value),
+  el("div",{class:"bar"},el("i",{style:"width:"+Math.max(0,Math.min(100,(frac||0)*100))+"%"})),el("div",{class:"small muted",style:"margin-top:6px"},sub));}
+async function tick(){
+  const f=document.getElementById("fresh");
+  try{const r=await fetch("/api",{cache:"no-store"});render(await r.json());lastOk=Date.now();f.textContent="canlı · son güncelleme "+new Date().toLocaleTimeString("tr-TR");f.className="small muted";}
+  catch(e){f.textContent="BAĞLANTI YOK — ekrandaki bilgi eski"+(lastOk?" ("+new Date(lastOk).toLocaleTimeString("tr-TR")+")":"");f.className="small stale";}
+}
+tick();setInterval(tick,3000);
+</script>
+</body>
+</html>

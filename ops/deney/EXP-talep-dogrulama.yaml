@@ -1,0 +1,12 @@
+# İlk deney (aşama: DISCOVER). Harcama yok, dış iletişim yok. Ölçütler başlamadan sabitlenmiştir.
+hypothesis: "Yapay zekâ destekli otomasyon ve e-ticaret raporlama işlerine sözleşmeli/serbest ücretli talep, tek bir kaynağa ve tek bir aya özgü değildir."
+segment: "Uzaktan çalışmaya açık, sözleşmeli ya da proje bazlı iş veren küçük şirketler (ülke kısıtı yok)"
+offer: "Henüz teklif yok: bu deney teklif öncesi talep doğrulamasıdır"
+channel: "Yalnızca okuma: kayıtlı açık kaynaklar (Hacker News 'Who is hiring?' + en az bir bağımsız ikinci kaynak)"
+budget_chf: 0
+max_days: 21
+metric: "Kaynak ve ay başına, otomasyon ya da yapay zekâ/ML geçen sözleşmeli ilan sayısı ve bunların ücret anan payı"
+go_criterion: "En az 2 bağımsız kaynakta ve en az 2 ayrı ayda, ayda en az 10 ilan; ilanların en az üçte birinde ücret anılıyor"
+stop_criterion: "İkinci kaynakta ya da ikinci ayda ayda 4'ten az ilan"
+loss_limit_chf: 0
+evidence_to_collect: ["her ilanın çekilmiş içerik öğesi", "kaynak ve ay bazında sayım tablosu", "profilde kanıtı olan beceri alanlarıyla kesişim"]

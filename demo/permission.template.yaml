@@ -1,0 +1,30 @@
+schema_version: 2
+permission_id: PERM-DEMO-PROJECT-FILES
+version: 1
+issuer: USER
+subject:
+  domain: CORE
+  roles: [sample_agent]
+  goal_ids: [GOAL-CORE-DEMO]
+resource:
+  provider: local_fs
+  account_ref: local
+  resource_types: [project_file]
+  targets: ["file:PRJ-DEMO/notlar/*"]
+actions_allowed: [write_project_file]
+actions_denied: [send_message, publish, contract_sign, transfer_money, delete_account, change_permissions]
+data:
+  maximum_sensitivity: INTERNAL
+  purpose: faz1_gosterim
+  external_transfer: false
+limits:
+  calls_per_day: 20
+  total_cost_chf: 0
+  concurrency: 1
+  auto_risk_ceiling: R1            # dosya yazma R2'dir: her yazma işlem onayı ister
+validity:
+  from: "__FROM__"
+  until: "__UNTIL__"
+  revocable: true
+  require_recheck: true
+audit: {redact_secrets: true, log_decision: true}

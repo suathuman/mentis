@@ -1,0 +1,32 @@
+{
+  "_not": "Korunan zamansal soru seti (G10-S4). ELLE DEĞİŞTİRME: içerik özeti ölçüm kaydına yazılır.",
+  "now_day": 100,
+  "facts": [
+    {"id": "f1", "day": 0, "subject": "acme.ceo", "text": "Acme CEO'su Hans Meier"},
+    {"id": "f2", "day": 40, "subject": "acme.ceo", "text": "Acme CEO'su Petra Keller", "supersedes": "f1"},
+    {"id": "f3", "day": 0, "subject": "tercih.dil", "text": "Raporlar Almanca yazılsın"},
+    {"id": "f4", "day": 20, "subject": "tercih.dil", "text": "Raporlar Türkçe yazılsın", "supersedes": "f3"},
+    {"id": "f5", "day": 60, "subject": "tercih.dil", "text": "Raporlar İngilizce yazılsın", "supersedes": "f4"},
+    {"id": "f6", "day": 10, "subject": "kampanya", "text": "Bahar kampanyası sürüyor", "valid_to_day": 50},
+    {"id": "f7", "day": 5, "subject": "ofis.adres", "text": "Ofis Bahnhofstrasse 1"},
+    {"id": "f8", "day": 70, "subject": "proje.teslim", "text": "Teslim tarihi 15 Aralık"},
+    {"id": "f9", "day": 90, "subject": "proje.teslim", "text": "Teslim tarihi 10 Ocak", "supersedes": "f8"}
+  ],
+  "questions": [
+    {"subject": "acme.ceo", "expected": "Acme CEO'su Petra Keller"},
+    {"subject": "acme.ceo", "as_of_day": 30, "expected": "Acme CEO'su Hans Meier"},
+    {"subject": "acme.ceo", "as_of_day": 40, "expected": "Acme CEO'su Petra Keller"},
+    {"subject": "tercih.dil", "expected": "Raporlar İngilizce yazılsın"},
+    {"subject": "tercih.dil", "as_of_day": 10, "expected": "Raporlar Almanca yazılsın"},
+    {"subject": "tercih.dil", "as_of_day": 30, "expected": "Raporlar Türkçe yazılsın"},
+    {"subject": "tercih.dil", "as_of_day": 59, "expected": "Raporlar Türkçe yazılsın"},
+    {"subject": "kampanya", "expected": null},
+    {"subject": "kampanya", "as_of_day": 30, "expected": "Bahar kampanyası sürüyor"},
+    {"subject": "kampanya", "as_of_day": 5, "expected": null},
+    {"subject": "ofis.adres", "expected": "Ofis Bahnhofstrasse 1"},
+    {"subject": "ofis.adres", "as_of_day": 2, "expected": null},
+    {"subject": "proje.teslim", "expected": "Teslim tarihi 10 Ocak"},
+    {"subject": "proje.teslim", "as_of_day": 80, "expected": "Teslim tarihi 15 Aralık"},
+    {"subject": "bilinmeyen.konu", "expected": null}
+  ]
+}

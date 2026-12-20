@@ -1,0 +1,15 @@
+schema_version: 2
+tool_id: apify.run_actor
+version: 1
+owner: kernel/capability_factory
+provider: apify
+permission_action: run_actor            # salt-okuma veri toplama; dış iletişim, yayın, hesap değişikliği DEĞİL
+effect_class: READ
+external: true
+reversibility: NON_REVERSIBLE           # harcanan tutar geri gelmez
+max_data_class: PUBLIC                  # Actor girdisi dışarı çıkan veridir: yalnız PUBLIC
+target_types: [apify_actor]
+cost_model: {unit: per_run, estimate_chf: 0.50}   # çalıştırma başı üst tutar (0.50 USD varsayılan) + bellek×süre payının CHF üst değeri; gerçek USD defterde
+idempotency_support: NONE
+reconcile_method: apify_ledger_run_lookup
+default_risk_floor: R2

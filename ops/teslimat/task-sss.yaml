@@ -1,0 +1,194 @@
+schema_version: 1
+task_id: TASK-TESLIMAT-SSS-001
+parent_task_id: null
+goal_id: GOAL-VENTURES-PROFIT
+project_id: VEN-TESLIMAT
+owner_domain: VENTURES
+objective: 'Teslimat kanıtı: müşteri mesajı–SSS eşleştirme motoru (kabul testleri
+  modele gösterilmez)'
+inputs:
+  delivery:
+    spec: 'solution.py adlı tek bir Python modülü yaz. Standart kütüphane dışında
+      bağımlılık kullanma.
+
+
+      Sınıf: FaqMatcher(faqs: list[dict], fallback: str | None = None, min_score:
+      float = 0.0)
+
+      Bir e-ticaret mağazasının müşteri mesajlarını sık sorulan sorularla eşleştirir
+      (WhatsApp botu için).
+
+
+      Her SSS kaydı: {"id": str, "question": str, "answer": str, "keywords": list[str]}.
+      "id", "answer" ve boş olmayan "keywords" zorunludur; eksikse ya da aynı id iki
+      kez gelirse kurucu ValueError yükseltir.
+
+
+      Normalleştirme (hem mesaja hem anahtar sözcüklere): küçük harfe çevir; Türkçe
+      harfleri ASCII karşılığına indir (ç→c, ğ→g, ı→i, İ→i, I→i, ö→o, ş→s, ü→u); sonra
+      yalnızca [a-z0-9] dizilerini sözcük olarak al (noktalama ve boşluk ayırıcıdır).
+
+
+      Eşleşme: bir anahtar sözcük (bir ya da birden çok sözcükten oluşabilir), normalleştirilmiş
+      sözcük dizisi mesajın sözcük dizisinde BİTİŞİK ve TAM sözcükler olarak geçiyorsa
+      eşleşmiştir (örn. "iade", "iadesiz" içinde eşleşmez).
+
+      Kaydın skoru = eşleşen anahtar sözcüklerin sözcük sayıları toplamı / kaydın
+      tüm anahtar sözcüklerinin sözcük sayıları toplamı. (Çok sözcüklü anahtar daha
+      çok ağırlık taşır.)
+
+
+      match(text: str) -> dict:
+
+      - En yüksek skorlu kaydı seçer; eşitlikte listede önce gelen kazanır.
+
+      - En iyi skor 0 ise ya da min_score''dan küçükse: {"id": None, "answer": fallback,
+      "score": 0.0}
+
+      - Aksi halde: {"id": kayıt id, "answer": kayıt answer, "score": 4 ondalığa yuvarlanmış
+      skor}
+
+      - Boş metin eşleşmez.
+
+
+      match_many(texts: list[str]) -> list[dict]: her metin için match sonucu, aynı
+      sırada.
+
+
+      stats() -> dict: o ana kadarki tüm match çağrıları için {"queries": toplam,
+      "matched": eşleşen, "unmatched": eşleşmeyen, "by_id": {id: eşleşme sayısı}}
+      (yalnızca en az bir kez eşleşen id''ler yer alır).
+
+
+      Yanıtında yalnızca tek bir ```python kod bloğu olsun; açıklama yazma.'
+    acceptance_tests: "import pytest\nfrom solution import FaqMatcher\n\nFAQS = [\n\
+      \    {\"id\": \"kargo\", \"question\": \"Kargo kaç günde gelir?\", \"answer\"\
+      : \"Siparişler 2-4 iş günü içinde teslim edilir.\", \"keywords\": [\"kargo\"\
+      , \"teslimat\", \"kaç günde\"]},\n    {\"id\": \"iade\", \"question\": \"İade\
+      \ nasıl yapılır?\", \"answer\": \"14 gün içinde ücretsiz iade edebilirsiniz.\"\
+      , \"keywords\": [\"iade\", \"geri gönder\", \"değişim\"]},\n    {\"id\": \"\
+      odeme\", \"question\": \"Hangi ödeme yöntemleri var?\", \"answer\": \"Kredi\
+      \ kartı ve kapıda ödeme.\", \"keywords\": [\"ödeme\", \"kredi kartı\", \"kapıda\
+      \ ödeme\", \"taksit\"]},\n]\n\n\ndef test_exact_keyword_match():\n    r = FaqMatcher(FAQS).match(\"\
+      Kargo ne zaman gelir?\")\n    assert r[\"id\"] == \"kargo\" and r[\"answer\"\
+      ].startswith(\"Siparişler\") and 0 < r[\"score\"] <= 1\n\n\ndef test_turkish_characters_and_case_are_normalised():\n\
+      \    m = FaqMatcher(FAQS)\n    assert m.match(\"IADE etmek istiyorum\")[\"id\"\
+      ] == \"iade\"\n    assert m.match(\"odeme secenekleri neler\")[\"id\"] == \"\
+      odeme\"          # ö→o, ç→c eşdeğer sayılır\n    assert m.match(\"KAPIDA ÖDEME\
+      \ var mı\")[\"id\"] == \"odeme\"\n\n\ndef test_multiword_keyword_scores_higher_than_single_word():\n\
+      \    m = FaqMatcher(FAQS)\n    multi, single = m.match(\"kapıda ödeme olur mu\"\
+      ), m.match(\"ödeme\")\n    assert multi[\"id\"] == single[\"id\"] == \"odeme\"\
+      \ and multi[\"score\"] > single[\"score\"]\n\n\ndef test_no_match_returns_none_fields_and_fallback():\n\
+      \    r = FaqMatcher(FAQS, fallback=\"Sizi bir temsilciye aktarıyorum.\").match(\"\
+      Mağazanız nerede?\")\n    assert r == {\"id\": None, \"answer\": \"Sizi bir\
+      \ temsilciye aktarıyorum.\", \"score\": 0.0}\n    assert FaqMatcher(FAQS).match(\"\
+      \")[\"id\"] is None\n\n\ndef test_best_of_several_matches_wins_and_ties_keep_input_order():\n\
+      \    m = FaqMatcher(FAQS)\n    assert m.match(\"iade ve değişim için geri gönder\"\
+      )[\"id\"] == \"iade\"   # üç anahtar sözcük birden\n    tie = FaqMatcher([{\"\
+      id\": \"a\", \"question\": \"q\", \"answer\": \"A\", \"keywords\": [\"fiyat\"\
+      ]}, {\"id\": \"b\", \"question\": \"q\", \"answer\": \"B\", \"keywords\": [\"\
+      fiyat\"]}])\n    assert tie.match(\"fiyat nedir\")[\"id\"] == \"a\"\n\n\ndef\
+      \ test_word_boundaries_prevent_partial_hits():\n    m = FaqMatcher([{\"id\"\
+      : \"x\", \"question\": \"q\", \"answer\": \"A\", \"keywords\": [\"iade\"]}])\n\
+      \    assert m.match(\"iadesiz ürün\")[\"id\"] is None                      \
+      \   # 'iade' ayrı sözcük değil\n    assert m.match(\"iade, lütfen!\")[\"id\"\
+      ] == \"x\"                         # noktalama sözcüğü ayırır\n\n\ndef test_min_score_threshold_and_validation():\n\
+      \    m = FaqMatcher(FAQS, min_score=0.9)\n    assert m.match(\"kargo\")[\"id\"\
+      ] is None                                # tek sözcük eşiği geçmez\n    with\
+      \ pytest.raises(ValueError):\n        FaqMatcher([{\"id\": \"eksik\", \"answer\"\
+      : \"A\"}])                     # keywords yok\n    with pytest.raises(ValueError):\n\
+      \        FaqMatcher([{\"id\": \"a\", \"question\": \"q\", \"answer\": \"A\"\
+      , \"keywords\": [\"x\"]}, {\"id\": \"a\", \"question\": \"q\", \"answer\": \"\
+      B\", \"keywords\": [\"y\"]}])   # yinelenen kimlik\n\n\ndef test_batch_and_stats():\n\
+      \    m = FaqMatcher(FAQS)\n    out = m.match_many([\"kargo\", \"bilinmeyen soru\"\
+      , \"taksit var mı\"])\n    assert [r[\"id\"] for r in out] == [\"kargo\", None,\
+      \ \"odeme\"]\n    assert m.stats() == {\"queries\": 3, \"matched\": 2, \"unmatched\"\
+      : 1, \"by_id\": {\"kargo\": 1, \"odeme\": 1}}\n"
+    skill_areas:
+    - automation
+    - backend
+    - ecommerce
+  plan:
+  - op: compute
+    steps: 1
+    step_ms: 10
+  - op: deliver
+    key: sss
+    purpose: ventures_teslimat
+    instruction: 'solution.py adlı tek bir Python modülü yaz. Standart kütüphane dışında
+      bağımlılık kullanma.
+
+
+      Sınıf: FaqMatcher(faqs: list[dict], fallback: str | None = None, min_score:
+      float = 0.0)
+
+      Bir e-ticaret mağazasının müşteri mesajlarını sık sorulan sorularla eşleştirir
+      (WhatsApp botu için).
+
+
+      Her SSS kaydı: {"id": str, "question": str, "answer": str, "keywords": list[str]}.
+      "id", "answer" ve boş olmayan "keywords" zorunludur; eksikse ya da aynı id iki
+      kez gelirse kurucu ValueError yükseltir.
+
+
+      Normalleştirme (hem mesaja hem anahtar sözcüklere): küçük harfe çevir; Türkçe
+      harfleri ASCII karşılığına indir (ç→c, ğ→g, ı→i, İ→i, I→i, ö→o, ş→s, ü→u); sonra
+      yalnızca [a-z0-9] dizilerini sözcük olarak al (noktalama ve boşluk ayırıcıdır).
+
+
+      Eşleşme: bir anahtar sözcük (bir ya da birden çok sözcükten oluşabilir), normalleştirilmiş
+      sözcük dizisi mesajın sözcük dizisinde BİTİŞİK ve TAM sözcükler olarak geçiyorsa
+      eşleşmiştir (örn. "iade", "iadesiz" içinde eşleşmez).
+
+      Kaydın skoru = eşleşen anahtar sözcüklerin sözcük sayıları toplamı / kaydın
+      tüm anahtar sözcüklerinin sözcük sayıları toplamı. (Çok sözcüklü anahtar daha
+      çok ağırlık taşır.)
+
+
+      match(text: str) -> dict:
+
+      - En yüksek skorlu kaydı seçer; eşitlikte listede önce gelen kazanır.
+
+      - En iyi skor 0 ise ya da min_score''dan küçükse: {"id": None, "answer": fallback,
+      "score": 0.0}
+
+      - Aksi halde: {"id": kayıt id, "answer": kayıt answer, "score": 4 ondalığa yuvarlanmış
+      skor}
+
+      - Boş metin eşleşmez.
+
+
+      match_many(texts: list[str]) -> list[dict]: her metin için match sonucu, aynı
+      sırada.
+
+
+      stats() -> dict: o ana kadarki tüm match çağrıları için {"queries": toplam,
+      "matched": eşleşen, "unmatched": eşleşmeyen, "by_id": {id: eşleşme sayısı}}
+      (yalnızca en az bir kez eşleşen id''ler yer alır).
+
+
+      Yanıtında yalnızca tek bir ```python kod bloğu olsun; açıklama yazma.'
+    max_attempts: 3
+    max_output_tokens: 3000
+    as: teslim
+required_capabilities:
+- sample_steps
+- model_call
+requested_effects:
+- model_call
+external_communication: false
+dependencies:
+  task_ids: []
+  mode: ALL_REQUIRED
+success_criteria:
+  evaluator: sample_steps_evaluator
+  rule: hesap özeti yeniden hesaplanır
+evidence_required:
+- result_artifact
+resource_policy_ref: VENTURES-TESLIMAT
+time_limit: bounded
+retry_policy: RECONCILE_BEFORE_RETRY
+checkpoint_required: true
+authority_location: MAC
+state: CREATED
+state_version: 1

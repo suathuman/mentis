@@ -1,0 +1,23 @@
+# TASLAK — kayıtlı DEĞİL, etkin DEĞİL. Amaç: ülke × sektör bazında özel sektör yazılım/bulut/YZ satın alma ve kullanma oranları (pazar yapısı; ödeme kanıtı değildir).
+schema_version: 1
+source_id: SRC-EUROSTAT
+version: 1
+name: Eurostat yayım API'si (JSON-stat) — işletmelerde BİT kullanımı ve e-ticaret istatistikleri
+official_url: https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-introduction
+category: MARKET_DATA
+official: true
+scheme: https
+allowed_hosts: [ec.europa.eu]
+path_prefixes: [/eurostat/api/dissemination/statistics/1.0/data/]
+auth_mode: NONE
+usage_terms_ref: 'ec.europa.eu/eurostat/help/copyright-notice, 14.11.2026''da okundu: istatistik verisinin ticari dahil yeniden kullanımı kaynak gösterilerek serbest (Komisyon kararı 2011/833); değişiklik yapılırsa belirtilir. İSTİSNALAR (kullanılmayacak): AB/EFTA/aday dışı ülke verisi (ABD, Japonya, Çin…), İsviçre ve Lihtenştayn dış ticaret verisi (1995 sonrası), Avusturya 8 haneli ticaret verisi, üçüncü taraf kaynaklı veri. Hız sınırı belgede yok [DOĞRULANACAK]; temkinli sınır seçildi.'
+personal_data_basis: NO_PERSONAL_DATA
+rate_limit_per_minute: 2
+cost_model: {unit: per_request, estimate_chf: 0}
+retention_allowed: true
+redistribution_allowed: false
+reliability: HIGH
+independence_group: GROUP-EUROSTAT
+owner_scope: {domain: VENTURES, project_id: null}
+result_data_class: PUBLIC
+status: DRAFT

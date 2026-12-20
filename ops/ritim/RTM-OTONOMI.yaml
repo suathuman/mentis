@@ -1,0 +1,12 @@
+# Ritim kaydı (ADR-074, ADR-140: otonomi döngüsü). Kullanıcı imzasıyla kaydedilir.
+rhythm_id: RTM-OTONOMI
+version: 1
+goal_id: GOAL-CORE
+domain: CORE
+purpose: 'Kendi durumundan tespit edilen eksikliği karar ve göreve çevirmek (ADR-140); altı saatte bir, bir model çağrısı.'
+cadence:
+  every: interval
+  minutes: 360
+generator: otonomi
+max_cost_rappen_per_run: 60
+enabled: true

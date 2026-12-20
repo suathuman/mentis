@@ -1,0 +1,45 @@
+# Apify ile salt-okuma veri toplama (ADR-144; MBS-010 §5 dar R3 ön yetkisi). Kullanıcı imzalar: bash ops/apify/imzala.sh (v17 canlıdayken)
+# Vermediği: dış iletişim, yayın, hesap/abonelik değişikliği, ödeme, kişisel veri, zamanlanmış çalıştırma, tam yetkili Actor.
+schema_version: 2
+permission_id: PERM-VENTURES-APIFY
+version: 1
+issuer: USER
+subject:
+  domain: VENTURES
+  roles:
+  - sample_agent
+  goal_ids:
+  - GOAL-VENTURES-PROFIT
+resource:
+  provider: apify
+  account_ref: apify_account
+  resource_types:
+  - apify_actor
+  targets:                 # yalnız kabul edilmiş, sürümü sabit Actor'lar (kernel/capability_factory/apify.py ACCEPTED)
+  - apify/rag-web-browser
+actions_allowed:
+- run_actor
+actions_denied:
+- send_message
+- publish
+- contract_sign
+- transfer_money
+- delete_account
+- change_permissions
+data:
+  maximum_sensitivity: PUBLIC
+  purpose: ventures_arastirma
+  external_transfer: true
+limits:
+  calls_per_day: 30
+  total_cost_chf: 25
+  concurrency: 1
+  auto_risk_ceiling: R2    # sözleşme sınırı R2; canlı AUTONOMOUS kip (11.11 kullanıcı kararı) izin kapsamındaki R3 eylemi onaysız yürütür — dar sınır bu iznin hedef ve limitleridir
+validity:
+  from: '2026-11-18T18:00:00Z'
+  until: '2026-12-18T18:00:00Z'
+  revocable: true
+  require_recheck: true
+audit:
+  redact_secrets: true
+  log_decision: true

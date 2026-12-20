@@ -1,0 +1,18 @@
+# GEÇERSİZ fixture — reddedilmeli. Neden: risk tabanı zorunlu
+schema_version: 2
+tool_id: email.send
+version: 1
+owner: integrations/official-apis
+provider: business_mail_provider
+permission_action: send_message
+effect_class: EXTERNAL_COMMUNICATION
+external: true
+reversibility: NON_REVERSIBLE
+max_data_class: CONFIDENTIAL
+target_types:
+- authorized_contact
+cost_model:
+  unit: per_message
+  estimate_chf: PENDING_PROVIDER_CHECK
+idempotency_support: NONE
+reconcile_method: query_sent_items_by_action_id

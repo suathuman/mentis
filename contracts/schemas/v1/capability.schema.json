@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mentis/contracts/capability.schema.json",
+  "title": "capability",
+  "description": "MENTIS v1.1 başlangıç şeması [TASARIM]. Zorunlu alanlar required_fields.yaml ile aynıdır.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "capability_id": {
+      "type": "string",
+      "pattern": "^CAP-[A-Za-z0-9_-]+$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "functionality": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_schema_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_schema_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "required_permissions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "sensitivity_limit": {
+      "enum": [
+        "PUBLIC",
+        "INTERNAL",
+        "CONFIDENTIAL",
+        "RESTRICTED"
+      ]
+    },
+    "execution_environment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "license_terms": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "independent_review": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "tests",
+        "independent_review"
+      ]
+    },
+    "operating_limits": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "known_failure_modes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "rollback_version": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "CANDIDATE",
+        "VERIFIED",
+        "CANARY",
+        "ACTIVE",
+        "RETIRED",
+        "REJECTED"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "capability_id",
+    "version",
+    "owner",
+    "functionality",
+    "input_schema_ref",
+    "output_schema_ref",
+    "required_permissions",
+    "sensitivity_limit",
+    "execution_environment",
+    "dependencies",
+    "provenance",
+    "license_terms",
+    "verification",
+    "operating_limits",
+    "known_failure_modes",
+    "rollback_version",
+    "status"
+  ],
+  "additionalProperties": false
+}

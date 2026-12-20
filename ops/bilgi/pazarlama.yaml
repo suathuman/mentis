@@ -1,0 +1,391 @@
+# Pazarlama bilgi tabanı (ADR-070). Tek kaynak; görevler bunu kanıt olarak alır.
+schema: pazarlama-bilgi/1
+version: 1
+updated: '2026-11-11'
+note: 'Kaynak adları bellekten yazıldı; künyeler madde düzeyinde doğrulanmadı. Kanıt düzeyi yazarın değerlendirmesidir. GUCLU: yinelenmiş bulgu. ORTA: destekli ama bağlama bağlı. TARTISMALI: karışık ya
+  da yinelenemeyen. CURUTULMUS: kullanılmaz. CERCEVE: uygulama çerçevesi, ampirik iddia değil. KURAL: bağlayıcı sınır.'
+principles:
+- id: PZ-TEM-01
+  area: temel
+  name: Bölümle, hedefle, konumlan (STP)
+  core: 'Pazar tek parça değildir: ihtiyacı benzer gruplara bölünür, biri seçilir, teklif o gruba göre konumlanır.'
+  apply: Her teklif tek bir hedef grubu adıyla anar. 'Herkes için' yazan taslak eksik sayılır.
+  evidence: CERCEVE
+  source: Kotler, Marketing Management
+- id: PZ-TEM-02
+  area: temel
+  name: Pazarlama karması (4P / hizmette 7P)
+  core: Ürün, fiyat, dağıtım ve tanıtım birlikte tasarlanır; hizmette insan, süreç ve fiziksel kanıt eklenir.
+  apply: 'Teklif yalnızca metin değildir: kapsam, fiyat, teslim yolu ve kanıt aynı belgede tutarlı olmalı.'
+  evidence: CERCEVE
+  source: McCarthy (1960); Booms ve Bitner (1981)
+- id: PZ-TEM-03
+  area: temel
+  name: Yapılacak iş (jobs to be done)
+  core: Müşteri ürünü değil, hayatında ilerletmek istediği bir işi 'işe alır'.
+  apply: Sorun cümlesi müşterinin işiyle yazılır ('her sabah kârı elle hesaplıyorum'), bizim teknolojimizle değil.
+  evidence: CERCEVE
+  source: Christensen ve ark., Competing Against Luck (2016)
+- id: PZ-TEM-04
+  area: temel
+  name: Değer önerisi eşlemesi
+  core: Müşterinin işi, acıları ve kazançları ile teklifin acı gidericileri ve kazanç yaratıcıları birebir eşlenir.
+  apply: Teklifteki her özellik bir acıya ya da kazanca bağlanır; bağlanamayan özellik çıkarılır.
+  evidence: CERCEVE
+  source: Osterwalder ve ark., Value Proposition Design (2014)
+- id: PZ-TEM-05
+  area: temel
+  name: Birim ekonomisi
+  core: Bir müşteriyi kazanma maliyeti, o müşteriden kalan katkı kârından ve makul geri ödeme süresinden küçük olmalı.
+  apply: Her kanal deneyi için müşteri başına maliyet ve katkı kârı ayrı kaydedilir; tahmin gerçek gibi yazılmaz (I-12).
+  evidence: CERCEVE
+  source: Genel işletme hesabı
+- id: PZ-KON-01
+  area: konumlandirma
+  name: Konumlandırma zihinde bir yerdir
+  core: Müşteri teklifi bildiği bir kategoriye ve bir alternatife göre anlar.
+  apply: Taslak, müşterinin bugün kullandığı alternatifi (elle tablo, stajyer, hiçbir şey) adıyla anar ve farkı söyler.
+  evidence: CERCEVE
+  source: Ries ve Trout, Positioning (1981)
+- id: PZ-KON-02
+  area: konumlandirma
+  name: Konumlandırmanın beş bileşeni
+  core: Rakip alternatifler, ayırt edici özellikler, bunların değeri, bu değeri en çok önemseyen müşteri, pazar kategorisi.
+  apply: Yeni hizmet tanımı bu beş alan doldurulmadan teklif taslağına dönüşmez.
+  evidence: CERCEVE
+  source: Dunford, Obviously Awesome (2019)
+- id: PZ-KON-03
+  area: konumlandirma
+  name: Önce dar niş
+  core: Küçük ve birbirine referans veren bir grupta üstünlük, geniş pazarda görünmezlikten iyidir.
+  apply: İlk deneyler tek segmentte yapılır (ör. Shopify kullanan küçük moda mağazaları); genişleme kanıttan sonra.
+  evidence: CERCEVE
+  source: Moore, Crossing the Chasm (1991)
+- id: PZ-TEK-01
+  area: teklif
+  name: Değer denklemi
+  core: Algılanan değer, istenen sonuç ve başarı olasılığı arttıkça artar; bekleme süresi ve gereken çaba arttıkça düşer.
+  apply: 'Teklif dört kolu da yanıtlar: sonuç ne, neden olur (kanıt), ne kadar sürer, müşteriden ne ister.'
+  evidence: CERCEVE
+  source: Hormozi, $100M Offers (2021); uygulayıcı modeli, ampirik değil
+- id: PZ-TEK-02
+  area: teklif
+  name: Riski üstlenme
+  core: Satıcının riski üstlenmesi (deneme, koşullu ödeme) alıcının kararını kolaylaştırır.
+  apply: 'Yalnızca kendi denetimimizdeki koşul önerilebilir: ''kabul testleri geçmezse ücret yok''.'
+  evidence: ORTA
+  source: Uygulama literatürü; etki bağlama göre değişir
+  limit: Gelir ya da sonuç garantisi verilmez (no_guaranteed_income_claims). Koşullu ödeme bir taahhüttür; kullanıcı onayı ister.
+- id: PZ-TEK-03
+  area: teklif
+  name: Ürünleştirilmiş hizmet
+  core: Sabit kapsam, sabit süre ve sabit fiyat, satın alma kararını ve teslimatı basitleştirir.
+  apply: Teklifte 'dahil' ve 'dahil değil' listeleri bulunur; açık uçlu saatlik iş ilk teklif olmaz.
+  evidence: CERCEVE
+  source: Uygulama literatürü
+- id: PZ-TEK-04
+  area: teklif
+  name: Önce kanıt
+  core: Çalışan örnek, sözden inandırıcıdır.
+  apply: Teklif yalnızca kabul testinden geçmiş teslimat kanıtına dayanır (I-27) ve o kanıtı gösterir.
+  evidence: CERCEVE
+  source: MENTIS değişmezi I-27
+- id: PZ-FIY-01
+  area: fiyat
+  name: Çapalama
+  core: İlk görülen sayı sonraki değerlendirmeyi kendine çeker.
+  apply: Fiyat, müşterinin bugünkü maliyetinin (harcanan saat, hata bedeli) yanında gösterilir.
+  evidence: GUCLU
+  source: Tversky ve Kahneman (1974)
+  limit: Uydurma 'eski fiyat' ya da doğrulanmamış tasarruf rakamı çapa olarak kullanılmaz.
+- id: PZ-FIY-02
+  area: fiyat
+  name: Kayıptan kaçınma ve çerçeveleme
+  core: Aynı büyüklükteki kayıp, kazançtan ağır hissedilir; sunuş biçimi tercihi etkiler.
+  apply: Fayda, uygun olduğunda 'kaçan' kayıp olarak da anlatılır (ör. fark edilmeyen iade maliyeti).
+  evidence: ORTA
+  source: Kahneman ve Tversky (1979); etki küçük tutarlarda ve bazı bağlamlarda zayıf
+  limit: Korku abartılmaz; kayıp rakamı kanıtlı olmalı.
+- id: PZ-FIY-03
+  area: fiyat
+  name: Yem etkisi (asimetrik baskınlık)
+  core: Açıkça zayıf üçüncü bir seçenek, ona benzeyen seçeneği daha çekici gösterebilir.
+  apply: Kullanılacaksa üç paket de gerçekten satılabilir olmalı.
+  evidence: ORTA
+  source: Huber, Payne ve Puto (1982); gerçek pazarlarda kırılgan bulundu
+  limit: Kimsenin almaması için tasarlanmış sahte paket konmaz.
+- id: PZ-FIY-04
+  area: fiyat
+  name: Üç kademe ve uzlaşma etkisi
+  core: İnsanlar uç seçeneklerden kaçınıp ortadakine yönelme eğilimindedir.
+  apply: Hizmet üç pakette sunulabilir; önerilen paket ortada durur.
+  evidence: ORTA
+  source: Simonson (1989)
+- id: PZ-FIY-05
+  area: fiyat
+  name: Değere dayalı fiyat ve ödeme istekliliği
+  core: Fiyat maliyetten değil müşterinin gördüğü değerden türetilir; istekli olunan aralık sorularla ölçülebilir.
+  apply: Fiyatı kullanıcı belirler; sistem yalnızca kanıtlı aralık önerir ve dayanağını yazar.
+  evidence: CERCEVE
+  source: Van Westendorp (1976)
+- id: PZ-FIY-06
+  area: fiyat
+  name: Cazibe fiyatı (sol hane etkisi)
+  core: 9 ile biten fiyat, sol hanesi değiştiğinde daha düşük algılanabilir.
+  apply: Tüketici ürünlerinde denenebilir.
+  evidence: ORTA
+  source: Thomas ve Morwitz (2005)
+  limit: İşletmeden işletmeye hizmette etkisi doğrulanmadı; orada yuvarlak fiyat varsayılandır.
+- id: PZ-MES-01
+  area: mesaj
+  name: AIDA
+  core: 'Dikkat, ilgi, istek, eylem: mesajın sırası.'
+  apply: Kısa metinlerde iskelet olarak kullanılır.
+  evidence: CERCEVE
+  source: E. St. Elmo Lewis'e atfedilir
+- id: PZ-MES-02
+  area: mesaj
+  name: Sorun, etkisi, çözüm
+  core: Önce müşterinin sorunu, sonra o sorunun bedeli, sonra çözüm.
+  apply: Teklif ilk paragrafta müşterinin sorununu kendi sözleriyle söyler.
+  evidence: CERCEVE
+  source: Metin yazarlığı geleneği
+  limit: Sorunun bedeli abartılmaz.
+- id: PZ-MES-03
+  area: mesaj
+  name: Özellik değil sonuç; müşterinin sözcükleri
+  core: İnsanlar özelliği değil, onunla elde edecekleri sonucu satın alır; kendi sözcüklerini tanır.
+  apply: İlanlardaki ve mesajlardaki gerçek ifadeler (kaynaklı) metne taşınır.
+  evidence: CERCEVE
+  source: Müşteri sesi yöntemi
+- id: PZ-MES-04
+  area: mesaj
+  name: Özgüllük
+  core: Somut örnek ve sayı, genel övgüden inandırıcıdır.
+  apply: '''Hızlı'' yerine ''7 kabul testinden geçen modül, 3 iş günü'' yazılır.'
+  evidence: ORTA
+  source: İkna araştırmaları
+  limit: Her sayı kayıtlı bir kanıta dayanır; kanıtsız sayı yazılmaz.
+- id: PZ-MES-05
+  area: mesaj
+  name: Tek mesaj, tek çağrı
+  core: Bir metin tek bir sonraki adım ister.
+  apply: Teklif tek bir çağrıyla biter (ör. '15 dakikalık görüşme').
+  evidence: CERCEVE
+  source: Uygulama literatürü
+- id: PZ-MES-06
+  area: mesaj
+  name: Seçenek fazlalığı
+  core: Çok seçenek kararı zorlaştırabilir.
+  apply: Paket sayısı üçü geçmez; bu bir sadelik tercihidir.
+  evidence: TARTISMALI
+  source: Iyengar ve Lepper (2000); Scheibehenne ve ark. (2010) meta-analizinde ortalama etki sıfıra yakın
+  limit: Kanıt olarak anılmaz.
+- id: PZ-MES-07
+  area: mesaj
+  name: İşlem akıcılığı
+  core: Kolay okunan ve anlaşılan mesaj daha doğru ve güvenilir algılanır.
+  apply: Kısa cümle, jargon yok, bir fikir bir paragraf.
+  evidence: ORTA
+  source: Alter ve Oppenheimer (2009)
+- id: PZ-DAV-01
+  area: davranis
+  name: Sosyal kanıt
+  core: Belirsizlikte insanlar başkalarının ne yaptığına bakar.
+  apply: Gerçek kullanım, referans ya da kabul kaydı varsa gösterilir.
+  evidence: GUCLU
+  source: Cialdini, Influence (1984)
+  limit: Sahte yorum, sahte müşteri sayısı ve uydurma logo kullanılmaz. Henüz müşteri yoksa bu açıkça yazılır.
+- id: PZ-DAV-02
+  area: davranis
+  name: Karşılıklılık
+  core: Önce değer verene karşılık verme eğilimi vardır.
+  apply: İlk temas küçük, gerçek bir değer sunar (ör. tek sayfalık ücretsiz bulgu).
+  evidence: ORTA
+  source: Cialdini (1984)
+- id: PZ-DAV-03
+  area: davranis
+  name: Kıtlık ve aciliyet
+  core: Sınırlı olan daha değerli algılanır.
+  apply: Yalnızca gerçek kapasite sınırı yazılır (ör. 'ayda iki pilot').
+  evidence: ORTA
+  source: Cialdini (1984)
+  limit: Sahte sayaç, sahte stok ve uydurma son tarih yasaktır.
+- id: PZ-DAV-04
+  area: davranis
+  name: Otorite ve güven işaretleri
+  core: Uzmanlık ve güvenilirlik işaretleri ikna gücünü artırır.
+  apply: 'Kanıtlar: testler, çalışan örnek, şirket bilgisi, açık iletişim adresi.'
+  evidence: ORTA
+  source: Cialdini (1984)
+  limit: Sahip olunmayan unvan, sertifika ya da ortaklık yazılmaz.
+- id: PZ-DAV-05
+  area: davranis
+  name: Küçük adım ve tutarlılık
+  core: Küçük bir adımı atan, tutarlı kalmak için sonrakine daha açıktır.
+  apply: 'İlk çağrı küçük tutulur: kısa görüşme ya da küçük ücretli pilot.'
+  evidence: ORTA
+  source: Freedman ve Fraser (1966)
+- id: PZ-DAV-06
+  area: davranis
+  name: Varsayılan etkisi
+  core: İnsanlar çoğunlukla önceden seçili seçenekte kalır.
+  apply: Önerilen paket açıkça 'önerilen' diye işaretlenir.
+  evidence: GUCLU
+  source: Johnson ve Goldstein (2003)
+  limit: Önceden işaretlenmiş ücretli ek ya da gizli abonelik karanlık desendir; kullanılmaz.
+- id: PZ-DAV-07
+  area: davranis
+  name: Sahiplik etkisi ve deneme
+  core: İnsanlar sahip oldukları şeye daha çok değer biçer.
+  apply: Müşterinin kendi verisiyle hazırlanmış örnek çıktı, soyut anlatımdan etkilidir.
+  evidence: ORTA
+  source: Thaler (1980); Kahneman, Knetsch ve Thaler (1990)
+  limit: Müşteri verisi yalnızca izniyle ve amaçla sınırlı kullanılır (I-09).
+- id: PZ-DAV-08
+  area: davranis
+  name: Salt maruz kalma
+  core: Tanıdık olan daha olumlu değerlendirilir.
+  apply: Tutarlı ad, tutarlı görünüm, düzenli ve izinli temas.
+  evidence: GUCLU
+  source: Zajonc (1968); etki küçük
+  limit: İzinsiz tekrar eden ileti gönderilmez (I-22).
+- id: PZ-DAV-09
+  area: davranis
+  name: Zirve ve son kuralı
+  core: Bir deneyim en yoğun anı ve sonuyla hatırlanır.
+  apply: 'Teslimatın sonu özenle tasarlanır: açık özet, kanıt, sonraki adım.'
+  evidence: ORTA
+  source: Kahneman ve ark. (1993)
+- id: PZ-DAV-10
+  area: davranis
+  name: Davranış modeli
+  core: Davranış için istek, kolaylık ve tetikleyici aynı anda gerekir.
+  apply: 'Çağrı kolaylaştırılır: tek tık, hazır takvim, hazır yanıt şablonu.'
+  evidence: CERCEVE
+  source: Fogg (2009)
+- id: PZ-DAV-11
+  area: davranis
+  name: Hazırlama (priming) ile davranış değiştirme
+  core: İnce ipuçlarının davranışı yönlendirdiği iddiası.
+  apply: Kullanılmaz.
+  evidence: TARTISMALI
+  source: Sosyal hazırlama bulgularının çoğu yinelenemedi
+  limit: Kanıt olarak anılmaz.
+- id: PZ-NOR-01
+  area: noro
+  name: Nöropazarlama nedir
+  core: Tepkiyi beyin görüntüleme, EEG, göz izleme ve deri iletkenliğiyle ölçen araştırma alanı; laboratuvar ve bütçe ister.
+  apply: MENTIS bu ölçümleri yapamaz. Alanın yayımlanmış bulgularını ilke olarak kullanır ve kendi sonucunu davranışla ölçer.
+  evidence: CERCEVE
+  source: Alan tanımı
+- id: PZ-NOR-02
+  area: noro
+  name: Beyan ile davranış ayrışır
+  core: Bazı çalışmalarda sinirsel ölçümler, satın almayı ve reklam başarısını anketlerin ötesinde öngördü.
+  apply: 'İnsanların ne dediğine değil ne yaptığına bakılır: yanıt, tıklama, ön ödeme. Beğeni kanıt sayılmaz.'
+  evidence: ORTA
+  source: Knutson ve ark. (2007); Venkatraman ve ark. (2015)
+- id: PZ-NOR-03
+  area: noro
+  name: Görsel dikkat
+  core: Yüzler, kontrast ve bakış yönü dikkati çeker; göz izleme çalışmaları bunu ölçer.
+  apply: Sayfada tek odak; çağrı düğmesi kontrastlı; görseldeki bakış çağrıya yönelir.
+  evidence: ORTA
+  source: Göz izleme literatürü
+- id: PZ-NOR-04
+  area: noro
+  name: Duygu ve hatırlama
+  core: Duygu uyandıran içerik daha iyi hatırlanır.
+  apply: Kuru özellik listesi yerine müşterinin tanıdığı somut bir an anlatılır.
+  evidence: ORTA
+  source: Duygu ve bellek araştırmaları
+  limit: Duygu sömürüsü ve korkutma yok.
+- id: PZ-NOR-05
+  area: noro
+  name: '''Sürüngen beyne sat'' modeli'
+  core: Kararları 'ilkel beynin' verdiği ve ona hitap edilmesi gerektiği iddiası.
+  apply: Kullanılmaz.
+  evidence: CURUTULMUS
+  source: Üçlü beyin modeli çağdaş nörobilimde geçerli sayılmıyor
+  limit: Bu modele dayanan hiçbir öneri yazılmaz.
+- id: PZ-NOR-06
+  area: noro
+  name: '''Beyindeki satın alma düğmesi'''
+  core: Tek bir beyin bölgesinin satın almayı tetiklediği iddiası.
+  apply: Kullanılmaz.
+  evidence: CURUTULMUS
+  source: Böyle bir bölge gösterilmedi
+- id: PZ-NOR-07
+  area: noro
+  name: '''Kararların yüzde 95''i bilinçaltıdır'''
+  core: Sık anılan bir oran.
+  apply: Sayı olarak kullanılmaz.
+  evidence: TARTISMALI
+  source: Ölçüme dayanmayan bir tahmin (Zaltman'a atfedilir)
+  limit: Kanıt olarak anılmaz.
+- id: PZ-NOR-08
+  area: noro
+  name: Bilinçaltı (subliminal) reklam
+  core: Fark edilmeyen uyaranla satın aldırma iddiası.
+  apply: Kullanılmaz.
+  evidence: TARTISMALI
+  source: 1957'deki ünlü 'sinema deneyi' uydurmaydı; laboratuvar etkileri dar ve koşullu
+  limit: Gizli etkileme tekniği kullanılmaz.
+- id: PZ-KAN-01
+  area: kanal
+  name: Huni ve aşama ölçümü
+  core: 'Edinme, etkinleşme, elde tutma, tavsiye, gelir: her aşama ayrı ölçülür.'
+  apply: Her deneyde hangi aşamanın ölçüldüğü baştan yazılır.
+  evidence: CERCEVE
+  source: McClure (2007)
+- id: PZ-KAN-02
+  area: kanal
+  name: Önce tek kanal
+  core: Kanallar küçük deneylerle sınanır; işleyen tek kanala odaklanılır.
+  apply: Aynı anda en çok bir kanal deneyi; dur ölçütü baştan kayıtlı.
+  evidence: CERCEVE
+  source: Weinberg ve Mares, Traction (2014)
+- id: PZ-KAN-03
+  area: kanal
+  name: İlk temas
+  core: Kısa, kişiye özel, tek sorulu ilk ileti yanıt olasılığını artırır.
+  apply: İleti alıcının kendi ilanına ya da açık talebine dayanır.
+  evidence: CERCEVE
+  source: Uygulama literatürü
+  limit: İzin kanıtı ve ülke/kanal kuralı doğrulanmadan gönderilmez (I-22).
+- id: PZ-ARA-01
+  area: arastirma
+  name: Geçmiş davranışı sor
+  core: İnsanlar fikir hakkında kibar yalan söyler; geçmişte ne yaptıklarını doğru anlatır.
+  apply: Talep sorgusu 'bunu ister misin' değil 'bunu en son nasıl çözdün, ne ödedin' olur.
+  evidence: CERCEVE
+  source: Fitzpatrick, The Mom Test (2013)
+- id: PZ-ARA-02
+  area: arastirma
+  name: Ödeme niyeti kanıt merdiveni
+  core: Söz, ön kayıt, depozito ve ödeme aynı güçte kanıt değildir.
+  apply: Fırsat kaydında talep durumu bu merdivene göre yazılır; söz 'hipotez' kalır.
+  evidence: CERCEVE
+  source: MENTIS fırsat sözleşmesi (demand_status)
+- id: PZ-OLC-01
+  area: olcum
+  name: Karşılaştırmalı deney
+  core: İki sürüm, önceden kayıtlı ölçüt ve yeterli örneklemle karşılaştırılır; erken bakıp durdurmak yanlış pozitif üretir.
+  apply: Her pazarlama değişikliği deney kaydıyla sınanır; karar kuralı koşudan önce yazılır.
+  evidence: GUCLU
+  source: Deney tasarımı ve istatistik
+- id: PZ-OLC-02
+  area: olcum
+  name: Küçük örneklem
+  core: Az sayıda yanıt yön gösterir, kanıtlamaz.
+  apply: On yanıtın altındaki sonuç 'gösterge' diye raporlanır.
+  evidence: GUCLU
+  source: İstatistik
+- id: PZ-ETK-01
+  area: etik
+  name: Yasaklar
+  core: Yanıltıcı ve saldırgan ticari uygulamalar hem alıcıya zarar verir hem hukuka aykırıdır.
+  apply: 'Kullanılmaz: gelir ya da sonuç garantisi, sahte kıtlık, sahte yorum, gizli maliyet, önceden işaretli ücretli ek, izinsiz ticari ileti, kırılgan durumdaki kişiyi hedefleme.'
+  evidence: KURAL
+  source: 'İsviçre UWG, AB haksız ticari uygulamalar kuralları, UK CAP Code [DOĞRULANACAK: madde düzeyinde okunmadı]'

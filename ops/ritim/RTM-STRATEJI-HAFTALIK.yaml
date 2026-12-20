@@ -1,0 +1,13 @@
+# Ritim kaydı (ADR-074). Kullanıcının imzalı kontrol değişikliğiyle kaydedilir: mentis rhythm add <dosya>
+rhythm_id: RTM-STRATEJI-HAFTALIK
+version: 1
+goal_id: GOAL-CORE
+domain: CORE
+purpose: Haftada bir kez profil, fikirler, talep haritası ve kanıtlardan kaynaklı strateji önerileri üretmek; bir model çağrısı.
+cadence:
+  every: weekly
+  weekday: 0
+  not_before_hour: 8
+generator: strateji_haftalik
+max_cost_rappen_per_run: 60
+enabled: true

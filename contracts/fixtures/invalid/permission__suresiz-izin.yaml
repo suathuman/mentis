@@ -1,0 +1,44 @@
+# GEÇERSİZ fixture — reddedilmeli. Neden: izin süresiz olamaz
+schema_version: 2
+permission_id: PERM-EXAMPLE-RESEARCH
+version: 1
+issuer: USER
+subject:
+  domain: VENTURES
+  roles:
+  - opportunity_researcher
+  goal_ids:
+  - GOAL-VENTURES-PROFIT
+resource:
+  provider: approved_data_provider
+  account_ref: business_account_alias
+  resource_types:
+  - public_company_information
+  targets:
+  - 'company:*'
+actions_allowed:
+- search
+- read
+actions_denied:
+- send_message
+- publish
+- contract_sign
+- transfer_money
+- delete_account
+- change_permissions
+data:
+  maximum_sensitivity: INTERNAL
+  purpose: opportunity_research
+  external_transfer: false
+limits:
+  calls_per_day: PENDING_USER_LIMIT
+  total_cost_chf: PENDING_USER_LIMIT
+  concurrency: PENDING_USER_LIMIT
+  auto_risk_ceiling: R1
+validity:
+  from: '2026-11-10T00:00:00Z'
+  revocable: true
+  require_recheck: true
+audit:
+  redact_secrets: true
+  log_decision: true

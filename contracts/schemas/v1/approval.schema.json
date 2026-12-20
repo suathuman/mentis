@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mentis/contracts/approval.schema.json",
+  "title": "approval",
+  "description": "MENTIS v1.1 başlangıç şeması [TASARIM]. Zorunlu alanlar required_fields.yaml ile aynıdır.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "approval_id": {
+      "type": "string",
+      "pattern": "^APR-[A-Za-z0-9_-]+$"
+    },
+    "approver_identity": {
+      "enum": [
+        "USER",
+        "ENTITY_OFFICER"
+      ]
+    },
+    "auth_method": {
+      "enum": [
+        "LOCAL_REAUTH",
+        "PASSKEY_REMOTE"
+      ]
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action_id": {
+      "type": "string",
+      "pattern": "^ACT-[A-Za-z0-9_-]+$"
+    },
+    "canonical_payload_hash": {
+      "type": "string",
+      "pattern": "^sha256:[A-Za-z0-9_]+$"
+    },
+    "policy_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issued_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "expires_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "single_use": {
+      "const": true
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "approval_id",
+    "approver_identity",
+    "auth_method",
+    "device_id",
+    "action_id",
+    "canonical_payload_hash",
+    "policy_version",
+    "issued_at",
+    "expires_at",
+    "single_use",
+    "signature"
+  ],
+  "additionalProperties": false
+}

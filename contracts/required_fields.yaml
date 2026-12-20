@@ -1,0 +1,64 @@
+# Sözleşme başına zorunlu üst düzey alanlar — TEK KAYNAK.
+# docs/ içindeki alan listeleri ve contracts/examples/ bu dosyayla uyumlu olmak zorundadır.
+# tools/check_spec.py her örneği bu listeye karşı doğrular.
+goal:
+  [schema_version, goal_id, version, created_at, owner, domain, objective, protected,
+   priority_class, desired_outcomes, leading_indicators, guardrail_metrics, constraints,
+   time_horizons, deadline, resource_envelope, dependencies, evidence_policy,
+   stop_conditions, review_policy, status]
+task:
+  [schema_version, task_id, parent_task_id, goal_id, project_id, owner_domain, objective,
+   inputs, required_capabilities, requested_effects, external_communication, dependencies,
+   success_criteria, evidence_required, resource_policy_ref, time_limit, retry_policy,
+   checkpoint_required, authority_location, state, state_version]
+action:
+  [schema_version, action_id, requested_by, operation, risk_hint, guardian_assessment,
+   authorization, execution, verification]
+permission:
+  [schema_version, permission_id, version, issuer, subject, resource, actions_allowed,
+   actions_denied, data, limits, validity, audit]
+event:
+  [schema_version, event_id, type, occurred_at, recorded_at, producer, subject_entity,
+   aggregate_version, correlation_id, causation_id, refs, classification, payload_ref,
+   source_provenance, verification_status, retention_policy]
+evidence:
+  [schema_version, evidence_id, claim_id, claim_type, source_ref, retrieved_at,
+   source_published_at, valid_from, valid_to, content_hash, extract_location,
+   independence_group, source_reliability, confidence_method, privacy_license,
+   contradictions, verified_by, verification_at, supersedes, retention]
+capability:
+  [schema_version, capability_id, version, owner, functionality, input_schema_ref,
+   output_schema_ref, required_permissions, sensitivity_limit, execution_environment,
+   dependencies, provenance, license_terms, verification, operating_limits,
+   known_failure_modes, rollback_version, status]
+opportunity:
+  [schema_version, id, venture_id, source_signals, organization_ref, problem_hypothesis,
+   demand_status, buying_intent_evidence, budget_evidence, urgency_evidence,
+   decision_maker_evidence, competitive_context, delivery_capability_refs, estimates,
+   compliance_status, experimentation_status, last_verified_at, status]
+tool_manifest:
+  [schema_version, tool_id, version, owner, provider, permission_action, effect_class, external, reversibility,
+   max_data_class, target_types, cost_model, idempotency_support, reconcile_method,
+   default_risk_floor]
+approval:
+  [schema_version, approval_id, approver_identity, auth_method, device_id, action_id,
+   canonical_payload_hash, policy_version, issued_at, expires_at, single_use, signature]
+model_provider:
+  [schema_version, provider_id, version, name, endpoint_host, account_ref, region,
+   data_processing_terms_ref, allowed_data_classes, models, priority, status, last_verified_at]
+source:
+  [schema_version, source_id, version, name, official_url, category, official, scheme,
+   allowed_hosts, path_prefixes, auth_mode, usage_terms_ref, personal_data_basis, rate_limit_per_minute, cost_model, retention_allowed,
+   redistribution_allowed, reliability, independence_group, owner_scope, result_data_class, last_verified_at, next_review_at, status]
+enums:
+  claim_type: [OBSERVATION, SOURCE_CLAIM, USER_INSTRUCTION, INFERENCE, FORECAST, HYPOTHESIS, DECISION]
+  data_class: [PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED]
+  risk: [R0, R1, R2, R3, R4]
+  authority_location: [MAC, CLOUD]
+  task_state: [CREATED, PLANNED, READY, RUNNING, VERIFYING, COMPLETED, BLOCKED_DEPENDENCY,
+               WAITING_APPROVAL, WAITING_EXTERNAL, BLOCKED_ENVIRONMENT, PAUSED, RECOVERING,
+               RECONCILING, REWORK, PARTIAL, FAILED, CANCELLED]
+  action_state: [PROPOSED, VALIDATED, AUTHORIZED, WAITING_APPROVAL, DENIED, EXPIRED, RESERVED,
+                 DISPATCHED, SUCCEEDED, FAILED, UNKNOWN, RECONCILED, FINALIZED, PAUSED,
+                 CANCELLED, COMPENSATION_PENDING, COMPENSATED]
+  model_call_state: [PROPOSED, AUTHORIZED, WAITING_APPROVAL, DENIED, EXPIRED, CANCELLED, DISPATCHED, SUCCEEDED, FAILED, UNKNOWN]

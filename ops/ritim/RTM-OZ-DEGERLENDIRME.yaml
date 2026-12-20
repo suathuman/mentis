@@ -1,0 +1,12 @@
+# Ritim kaydı (ADR-074, ADR-085: sürekli döngü).
+rhythm_id: RTM-OZ-DEGERLENDIRME
+version: 2
+goal_id: GOAL-CORE
+domain: CORE
+purpose: 'Sürekli öz değerlendirme: altı saatte bir misyona ve kendi durumuna bakıp gelişim önerisi ve yeni öğrenme sorusu yazmak; bir model çağrısı.'
+cadence:
+  every: interval
+  minutes: 360
+generator: oz_degerlendirme
+max_cost_rappen_per_run: 60
+enabled: true

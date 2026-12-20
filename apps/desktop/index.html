@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MENTIS — Durum</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1c1b18; --muted: #6b675e; --line: #e2dfd6;
+    --ok: #1f7a4d; --warn: #a15c00; --bad: #b3261e; --accent: #2b4a8b; --stale: #8a8578;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151513; --panel: #1f1e1b; --ink: #ecebe6; --muted: #a09c91; --line: #34322d;
+            --ok: #5fc58f; --warn: #e0a44a; --bad: #f2867f; --accent: #8fb0f5; --stale: #8a8578; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--panel); border-bottom: 1px solid var(--line);
+           padding: 12px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 17px; margin: 0; letter-spacing: .04em; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; display: grid; gap: 18px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .pill { padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; border: 1px solid currentColor; }
+  .live { color: var(--ok); } .staleP { color: var(--bad); }
+  .spacer { flex: 1; }
+  button { font: inherit; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .tablewrap { overflow-x: auto; }
+  code, .mono { font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; word-break: break-all; }
+  .muted { color: var(--muted); } .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 12px; border: 1px solid var(--line); }
+  .working { color: var(--ok); font-weight: 600; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .card pre { white-space: pre-wrap; word-break: break-word; margin: 8px 0; padding: 8px; background: var(--bg); border-radius: 6px;
+              font: 12.5px ui-monospace, Menlo, monospace; max-height: 160px; overflow: auto; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 14px; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; }
+  #banner { display: none; background: var(--bad); color: #fff; padding: 10px 20px; font-weight: 600; }
+  body.stale #banner { display: block; }
+  .staleTag { display: none; margin-left: 6px; color: var(--stale); border: 1px dashed var(--stale); border-radius: 5px; padding: 0 5px; font-size: 11.5px; }
+  body.stale .staleTag { display: inline-block; }
+  body.stale section { opacity: .62; }
+  body.stale .working { color: var(--stale); text-decoration: line-through; }
+</style>
+</head>
+<body>
+<div id="banner" role="alert" data-testid="stale-banner">BAYAT VERİ — kontrol süreciyle bağlantı yok. Aşağıdakiler son teyit anındaki durumdur; şu anki durum bilinmiyor.</div>
+<header>
+  <h1>MENTIS</h1>
+  <span id="conn" class="pill staleP" data-testid="conn">bağlanıyor…</span>
+  <span class="muted">son teyit: <span id="confirmed" data-testid="confirmed">—</span></span>
+  <span class="spacer"></span>
+  <button id="stopBtn" class="danger" data-testid="global-stop">Global Stop</button>
+</header>
+<main>
+  <section><h2>Sistem</h2><div id="system" data-testid="system"></div></section>
+  <section><h2>Bildirimler</h2><div id="notes" data-testid="notifications"></div></section>
+  <section><h2>Onay bekleyenler</h2><div id="approvals" data-testid="approvals"></div></section>
+  <section><h2>Sonucu belirsiz eylemler</h2><div id="uncertain" data-testid="uncertain"></div></section>
+  <section><h2>Görevler</h2><div id="tasks" class="tablewrap" data-testid="tasks"></div></section>
+  <section><h2>Son eylemler</h2><div id="actions" class="tablewrap" data-testid="actions"></div></section>
+  <section><h2>Model, hafıza, fırsatlar, arşiv</h2><div id="phase2" data-testid="phase2"></div></section>
+</main>
+<script>
+"use strict";
+// Bu sayfa durumu SAKLAMAZ: localStorage/sessionStorage/IndexedDB kullanılmaz. Gösterilen her şey son
+// başarılı /api/state yanıtından çizilir; yanıt gelmiyorsa her şey "bayat" işaretlenir.
+const POLL_MS = 1000, STALE_AFTER_MS = 3000, FETCH_TIMEOUT_MS = 2500;
+let snap = null, confirmedLocal = 0, inFlight = {}, notes = {};
+
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") n.className = v; else if (k.startsWith("on")) n[k] = v; else n.setAttribute(k, v); }
+  for (const k of kids) n.append(k instanceof Node ? k : document.createTextNode(k == null ? "" : String(k)));
+  return n;
+};
+const stale = () => el("span", {class: "staleTag"}, "bayat");
+const chf = r => r == null ? "—" : "CHF " + (r / 100).toFixed(2);
+const t = iso => iso ? new Date(iso).toLocaleString("tr-TR") : "—";
+
+async function api(path, body) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), body ? 120000 : FETCH_TIMEOUT_MS);
+  try {
+    const r = await fetch(path, {method: body ? "POST" : "GET", signal: ctl.signal, cache: "no-store",
+                                 headers: body ? {"Content-Type": "application/json"} : {}, body: body ? JSON.stringify(body) : undefined});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+
+async function poll() {
+  try {
+    snap = await api("/api/state");
+    confirmedLocal = Date.now();
+  } catch (e) { /* bağlantı yok: snap değişmez, bayatlık aşağıda işaretlenir */ }
+  render();
+}
+
+function freshness() {
+  const isStale = !snap || Date.now() - confirmedLocal > STALE_AFTER_MS;
+  document.body.classList.toggle("stale", isStale);
+  const c = document.getElementById("conn");
+  c.textContent = isStale ? "BAYAT" : "canlı";
+  c.className = "pill " + (isStale ? "staleP" : "live");
+  document.getElementById("confirmed").textContent = snap ? t(snap.server_time) : "hiç teyit edilmedi";
+}
+
+function table(cols, rows, empty) {
+  if (!rows.length) return el("p", {class: "muted"}, empty);
+  const tb = el("table", {}, el("thead", {}, el("tr", {}, ...cols.map(c => el("th", {}, c)))));
+  tb.append(el("tbody", {}, ...rows));
+  return tb;
+}
+
+function render() {
+  freshness();
+  if (!snap) return;
+  const s = snap.system, b = s.budget;
+  const sys = el("dl", {class: "kv"},
+    el("dt", {}, "Durdurma"), el("dd", {"data-testid": "stops"}, s.stops.length
+      ? el("span", {class: "bad"}, s.stops.map(x => x.level + ":" + x.target).join(", ") + " — yeni eylem başlamaz") : el("span", {class: "ok"}, "yok"), stale()),
+    el("dt", {}, "Politika"), el("dd", {}, el("code", {}, s.policy_version),
+      s.rules_file_differs ? el("span", {class: "warn"}, "  risk_rules.yaml değişmiş; kabul edilene kadar eski tablo geçerli") : "", stale()),
+    el("dt", {}, "Bütçe " + b.period), el("dd", {}, `kök ${chf(b.root_limit_rappen)} · sabit ${chf(b.fixed_rappen)} · rezerve ${chf(b.reserved_rappen)} · harcanan ${chf(b.spent_rappen)} · kalan ${chf(b.available_rappen)}`, stale()),
+    el("dt", {}, "Son yedek"), el("dd", {}, s.last_backup ? t(s.last_backup.at) : el("span", {class: "warn"}, "yok"), stale()),
+    el("dt", {}, "Şema"), el("dd", {}, "v" + s.schema_version));
+  document.getElementById("system").replaceChildren(sys);
+  const p2 = snap.phase2;
+  if (p2) {
+    sys.prepend(el("dt", {}, "Onay kipi"), el("dd", {"data-testid": "profile"}, p2.profile === "AUTONOMOUS"
+      ? el("span", {class: "warn"}, "ÖZERK — izin kapsamındaki R0–R3 işler onay beklemeden yürür; kimlik doğrulama istenmez") : "KATI", stale()));
+    document.getElementById("notes").replaceChildren(table(["Önem", "Olay", "Konu", "Zaman"],
+      p2.notifications.slice().reverse().map(n => el("tr", {"data-testid": "notification", "data-severity": n.severity},
+        el("td", {class: n.severity === "CRITICAL" ? "bad" : "muted"}, n.severity === "CRITICAL" ? "KRİTİK" : "bilgi", stale()),
+        el("td", {}, n.summary), el("td", {class: "mono"}, n.subject), el("td", {class: "muted"}, t(n.at)))), "Bildirim yok."));
+    const a = p2.archive;
+    document.getElementById("phase2").replaceChildren(el("dl", {class: "kv"},
+      el("dt", {}, "Model (31 gün)"), el("dd", {"data-testid": "model-summary"}, `${p2.model.calls} çağrı · ${p2.model.succeeded} başarılı · ${p2.model.failed} başarısız/reddedilen · harcama ${chf(p2.model.cost_rappen)}`, stale()),
+      el("dt", {}, "Hafıza"), el("dd", {}, p2.memory_records + " kayıt", stale()),
+      el("dt", {}, "Fırsatlar"), el("dd", {}, `${p2.ventures.opportunities} fırsat · ${p2.ventures.qualified} nitelendirilmiş · ${p2.ventures.proposals} teklif taslağı`, stale()),
+      el("dt", {}, "Ertelenen işler"), el("dd", {}, p2.deferred.length ? p2.deferred.map(d => d.task_id + " (" + d.reason + ")").join("; ") : "yok", stale()),
+      el("dt", {}, "Kişisel arşiv"), el("dd", {"data-testid": "archive-summary"}, a ? `${a.sources} kaynak · ${a.files} dosya · ${(a.unique_bytes / 1e9).toFixed(1)} GB tekil içerik · ${a.secret_skipped} sır dosyası alınmadı · ${a.not_local} yalnızca bulutta` : "kurulu değil", stale())));
+  }
+
+  const ap = snap.approvals.map(a => {
+    const note = notes[a.action_id], busy = inFlight[a.action_id];
+    return el("div", {class: "card", "data-testid": "approval", "data-action": a.action_id},
+      el("div", {class: "row"}, el("strong", {}, a.tool + " → " + (a.target_ref || "—")), el("span", {class: "tag"}, a.risk),
+         a.user_presence ? el("span", {class: "tag"}, "kimlik doğrulama gerekli") : "", stale()),
+      el("div", {class: "muted"}, "Neden onay: " + a.reason + " · kurallar: " + (a.matched_rules.join(", ") || "—") + " · ajan: " + a.agent_id),
+      el("pre", {}, a.payload_preview == null ? "(içerik gösterilemiyor)" : a.payload_preview),
+      el("div", {class: "muted mono"}, a.payload_chars + " karakter · " + a.payload_hash),
+      a.payload_truncated ? el("div", {class: "bad", "data-testid": "truncated"}, "İçeriğin tamamı burada gösterilemiyor; ekrandan onaylanamaz. Terminalde: mentis approve " + a.action_id) : "",
+      el("div", {class: "row"},
+        el("button", {class: "primary", "data-testid": "approve", ...(busy || a.payload_truncated ? {disabled: ""} : {}), onclick: () => decide("approve", a.action_id)}, busy ? "Kimlik doğrulanıyor…" : "Onayla"),
+        el("button", {"data-testid": "reject", ...(busy ? {disabled: ""} : {}), onclick: () => decide("reject", a.action_id)}, "Reddet"),
+        el("span", {class: "muted mono"}, a.action_id),
+        note ? el("span", {class: note.ok ? "ok" : "bad", "data-testid": "approval-note"}, note.text) : ""));
+  });
+  const done = Object.entries(notes).filter(([id, n]) => n.ok && !snap.approvals.some(a => a.action_id === id))
+    .map(([id, n]) => el("p", {class: "ok", "data-testid": "approved-record", "data-action": id}, n.text + " ", el("span", {class: "mono muted"}, id)));
+  document.getElementById("approvals").replaceChildren(...(ap.length || done.length ? [...ap, ...done] : [el("p", {class: "muted"}, "Onay bekleyen eylem yok.")]));
+
+  document.getElementById("uncertain").replaceChildren(table(["Eylem", "Durum", "Araç → hedef", "Açıklama"],
+    snap.uncertain_actions.map(a => el("tr", {"data-testid": "uncertain-row"}, el("td", {class: "mono"}, a.action_id), el("td", {class: "warn"}, a.state, stale()),
+      el("td", {}, a.tool + " → " + (a.target_ref || "—")), el("td", {class: "muted"}, a.last_reason || ""))),
+    "Dış sonucu belirsiz eylem yok."));
+
+  document.getElementById("tasks").replaceChildren(table(["Görev", "Durum", "Şu an", "İlerleme", "Son değişiklik"],
+    snap.tasks.map(k => el("tr", {"data-testid": "task", "data-task": k.task_id, "data-state": k.state, "data-working": String(k.working)},
+      el("td", {}, el("div", {}, k.objective), el("div", {class: "mono muted"}, k.task_id)),
+      el("td", {}, k.state + " v" + k.state_version, stale()),
+      el("td", {}, k.working ? el("span", {class: "working", "data-testid": "working"}, "çalışıyor (" + k.lease_owner + ")") : el("span", {class: "muted"}, "çalışmıyor"), stale()),
+      el("td", {}, "adım " + k.progress.steps_done + " · işlem " + k.progress.op_index),
+      el("td", {class: "muted"}, t(k.updated_at)))),
+    "Görev yok."));
+
+  document.getElementById("actions").replaceChildren(table(["Eylem", "Araç → hedef", "Risk", "Durum", "Sonuç", "Açıklama"],
+    snap.recent_actions.map(a => el("tr", {"data-testid": "action-row", "data-action": a.action_id, "data-state": a.state},
+      el("td", {class: "mono"}, a.action_id), el("td", {}, a.tool + " → " + (a.target_ref || "—")), el("td", {}, a.risk || "—"),
+      el("td", {}, a.state, stale()), el("td", {}, a.outcome || "—"), el("td", {class: "muted"}, a.last_reason || ""))),
+    "Eylem yok."));
+}
+
+async function decide(kind, id) {
+  inFlight[id] = true; delete notes[id]; render();
+  try {
+    const r = await api("/api/" + kind, {action_id: id});
+    // "Onaylandı" yalnızca arka uç onay kaydını oluşturup kimliğini döndürdüyse gösterilir.
+    if (kind === "approve") notes[id] = r.ok && r.approval_id ? {ok: true, text: "Onaylandı — kayıt " + r.approval_id} : {ok: false, text: "Onaylanmadı: " + (r.error || "bilinmeyen hata")};
+    else notes[id] = r.ok ? {ok: true, text: "Reddedildi"} : {ok: false, text: "Reddedilemedi: " + (r.error || "")};
+  } catch (e) {
+    notes[id] = {ok: false, text: "Sonuç alınamadı; durum arka uçtan yeniden okunacak (onaylandı SAYILMAZ)."};
+  }
+  delete inFlight[id];
+  await poll();
+}
+
+document.getElementById("stopBtn").onclick = async () => {
+  const b = document.getElementById("stopBtn");
+  b.disabled = true;
+  try { await api("/api/stop", {}); } catch (e) { alert("Durdurma ekrandan yazılamadı. Terminalde: mentis stop --global"); }
+  b.disabled = false;
+  await poll();
+};
+
+setInterval(poll, POLL_MS);
+setInterval(freshness, 250);
+poll();
+</script>
+</body>
+</html>

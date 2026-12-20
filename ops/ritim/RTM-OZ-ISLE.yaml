@@ -1,0 +1,13 @@
+# Ritim kaydı (ADR-074, ADR-085: sürekli döngü).
+rhythm_id: RTM-OZ-ISLE
+version: 2
+goal_id: GOAL-CORE
+domain: CORE
+purpose: Öz değerlendirme çıktısını denetleyip öneri ve öğrenme sorusu olarak kaydetmek; yerel işlem, model ve harcama yok.
+cadence:
+  every: interval
+  minutes: 360
+generator: oz_isle
+max_cost_rappen_per_run: 0
+enabled: true
+after: RTM-OZ-DEGERLENDIRME

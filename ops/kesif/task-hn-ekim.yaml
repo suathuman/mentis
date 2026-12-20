@@ -1,0 +1,68 @@
+schema_version: 1
+task_id: TASK-KESIF-HN-EKIM-001
+parent_task_id: null
+goal_id: GOAL-VENTURES-PROFIT
+project_id: VEN-KESIF
+owner_domain: VENTURES
+objective: 'Keşif: Hacker News ''Who is hiring?'' Ekim 2026 başlığı (ikinci ay)'
+inputs:
+  research:
+    max_steps: 345
+    max_seconds: 1800
+    budget_chf: 0
+  plan:
+  - op: compute
+    steps: 1
+    step_ms: 10
+  - op: fetch
+    key: kullanici
+    source_id: SRC-HN
+    url: https://hacker-news.firebaseio.com/v0/user/whoishiring.json
+    as: kullanici
+  - op: fetch_each
+    key: aday
+    from: $kullanici
+    field: submitted
+    max: 6
+    pause_s: 1.6
+    source_id: SRC-HN
+    url_template: https://hacker-news.firebaseio.com/v0/item/{id}.json
+    as: adaylar
+  - op: pick_item
+    from: $adaylar
+    field: title
+    contains: Who is hiring? (October
+    as: konu
+  - op: fetch_each
+    key: yorum
+    from: $konu
+    field: kids
+    max: 330
+    pause_s: 1.6
+    source_id: SRC-HN
+    url_template: https://hacker-news.firebaseio.com/v0/item/{id}.json
+    as: yorumlar
+  - op: ingest_signals
+    from: $yorumlar
+    parser: hn_who_is_hiring_contract
+    source_id: SRC-HN
+required_capabilities:
+- sample_steps
+requested_effects:
+- fetch
+external_communication: false
+dependencies:
+  task_ids: []
+  mode: ALL_REQUIRED
+success_criteria:
+  evaluator: sample_steps_evaluator
+  rule: hesap özeti yeniden hesaplanır
+evidence_required:
+- result_artifact
+resource_policy_ref: VENTURES-KESIF
+time_limit: bounded
+retry_policy: RECONCILE_BEFORE_RETRY
+checkpoint_required: true
+authority_location: MAC
+state: CREATED
+state_version: 1

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MENTIS — Raporlar</title>
+<style>
+:root{--bg:#05080f;--panel:rgba(12,18,32,.72);--line:rgba(140,200,255,.14);--ink:#e6f1ff;--muted:#8aa0bd;--cy:#5fd4ff;--ok:#5fe0a0;--act:#ffc266;--bad:#ff7a70}
+*{box-sizing:border-box} html,body{margin:0;background:radial-gradient(ellipse at 50% -10%,rgba(40,80,150,.22),transparent 60%),var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100%}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:16px;padding:12px 22px;background:rgba(5,8,15,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header b{font-size:12px;letter-spacing:.42em;font-weight:600} header span{color:var(--muted);font-size:12.5px;flex:1}
+header a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:6px 14px;border:1px solid var(--line);border-radius:999px} header a:hover{color:var(--ink);border-color:var(--cy)}
+main{max-width:860px;margin:0 auto;padding:26px 22px 80px}
+article{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:22px 26px;margin-bottom:18px}
+article:first-child{border-color:rgba(95,212,255,.45);box-shadow:0 0 40px rgba(95,212,255,.08)}
+article time{font-size:11.5px;letter-spacing:.08em;color:var(--muted)} article h2{margin:4px 0 12px;font-size:20px;font-weight:600;letter-spacing:-.01em}
+article h3{font-size:11px;letter-spacing:.26em;color:#9fb6d3;font-weight:600;margin:20px 0 8px;text-transform:uppercase}
+article p{margin:8px 0;color:#d3e2f5} article ul{margin:6px 0;padding-left:20px} article li{margin:4px 0;color:#d3e2f5}
+article code{font:13px ui-monospace,Menlo,monospace;background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
+article b{color:#fff;font-weight:600} .empty{color:var(--muted);text-align:center;padding:60px 0}
+.new{display:inline-block;font-size:10.5px;letter-spacing:.1em;color:#06121f;background:linear-gradient(180deg,#e9f7ff,#9fdcff);border-radius:999px;padding:2px 10px;margin-left:10px;vertical-align:middle;font-weight:600}
+</style></head><body>
+<header><b>MENTIS</b><span id="sub">iş raporları</span><a href="/fikir">Fikir ekle</a><a href="/zihin">Zihin</a><a href="/universe">Evren</a><a href="/">İlerleme</a></header>
+<main id="m"><div class="empty">yükleniyor…</div></main>
+<script>
+function el(t,a,...k){const e=document.createElement(t);for(const x in (a||{}))e.setAttribute(x,a[x]);for(const c of k){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+function inline(s){const out=[];let i=0;const re=/\*\*(.+?)\*\*|`([^`]+)`/g;let m;while((m=re.exec(s))){if(m.index>i)out.push(s.slice(i,m.index));out.push(m[1]!==undefined?el("b",{},m[1]):el("code",{},m[2]));i=re.lastIndex;}if(i<s.length)out.push(s.slice(i));return out;}
+function body(text){const out=[];let ul=null;for(const raw of text.split("\n")){const ln=raw.trimEnd();
+  if(/^\s*[-*]\s+/.test(ln)){if(!ul){ul=el("ul");out.push(ul);}ul.append(el("li",{},...inline(ln.replace(/^\s*[-*]\s+/,""))));continue;}ul=null;
+  if(/^#{1,4}\s+/.test(ln))out.push(el("h3",{},ln.replace(/^#{1,4}\s+/,"")));else if(ln.trim())out.push(el("p",{},...inline(ln)));}return out;}
+async function load(){try{const s=await fetch("/api",{cache:"no-store"}).then(r=>r.json());const R=(s.reports||[]).slice().reverse();const M=document.getElementById("m");
+  document.getElementById("sub").textContent=R.length+" rapor · son güncelleme "+new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+  M.replaceChildren(...(R.length?R.map((r,i)=>el("article",{},el("time",{},new Date(r.at).toLocaleString("tr-TR")),i===0?el("span",{class:"new"},"EN YENİ"):null,el("h2",{},r.title),...body(r.body))):[el("div",{class:"empty"},"Henüz rapor yok.")]));
+}catch(e){document.getElementById("sub").textContent="bağlantı yok";}}
+load();setInterval(load,20000);
+</script></body></html>

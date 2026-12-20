@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MENTIS — Fikirler</title>
+<style>
+:root{--bg:#05080f;--panel:rgba(12,18,32,.72);--line:rgba(140,200,255,.14);--ink:#e6f1ff;--muted:#8aa0bd;--cy:#5fd4ff;--ok:#5fe0a0;--act:#ffc266;--bad:#ff7a70}
+*{box-sizing:border-box} html,body{margin:0;background:radial-gradient(ellipse at 50% -10%,rgba(40,80,150,.22),transparent 60%),var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:16px;padding:12px 22px;background:rgba(5,8,15,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header b{font-size:12px;letter-spacing:.42em;font-weight:600} header span{color:var(--muted);font-size:12.5px;flex:1}
+header a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:6px 14px;border:1px solid var(--line);border-radius:999px} header a:hover{color:var(--ink);border-color:var(--cy)}
+main{max-width:860px;margin:0 auto;padding:26px 16px 80px}
+.box,article{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px 22px;margin-bottom:18px}
+.box{border-color:rgba(95,212,255,.45);box-shadow:0 0 40px rgba(95,212,255,.08)}
+textarea{width:100%;min-height:110px;resize:vertical;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit}
+textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px} label{font-size:12.5px;color:var(--muted)}
+select{background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px}
+button{background:linear-gradient(180deg,#e9f7ff,#9fdcff);color:#06121f;border:0;border-radius:999px;padding:9px 20px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500;padding:5px 12px;font-size:12.5px} button.ghost:hover{color:var(--ink);border-color:var(--cy)}
+button:disabled{opacity:.5;cursor:default} .hint{font-size:12.5px;color:var(--muted);margin:10px 0 0} #msg{font-size:13px;margin-top:10px;min-height:20px}
+article p{margin:6px 0 10px;white-space:pre-wrap;word-break:break-word} .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11.5px;color:var(--muted)}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px} .stage{color:#06121f;background:var(--cy);border-color:transparent;font-weight:600}
+.stage.s-DURAKLATILDI{background:var(--act)} .stage.s-REDDEDILDI{background:var(--bad)} .stage.s-TAMAMLANDI,.stage.s-ONAYLANDI{background:var(--ok)}
+details{margin-top:8px;font-size:12.5px;color:var(--muted)} details li{margin:3px 0} .empty{color:var(--muted);text-align:center;padding:40px 0}
+</style></head><body>
+<header><b>MENTIS</b><span id="sub">fikirler ve projeler</span><a href="/zihin">Zihin</a><a href="/universe">Evren</a><a href="/rapor">Raporlar</a><a href="/">İlerleme</a></header>
+<main>
+<section class="box" aria-label="Yeni fikir">
+  <label for="t">Aklındakini yaz: iş fikri, proje, hedef, araştırılacak konu, bağlantı ya da ham bir düşünce</label>
+  <textarea id="t" maxlength="4000" placeholder="Örnek: Şu sektördeki iş modelini araştır, gerçekten kârlı mı değerlendir."></textarea>
+  <div class="row">
+    <label for="i">Ne yapılsın?</label>
+    <select id="i"><option value="">MENTIS karar versin</option><option value="sakla">Yalnız sakla</option><option value="arastir">Araştır</option><option value="degerlendir">Değerlendir</option><option value="uygula">Uygulamaya al</option></select>
+    <label for="k">Tür</label>
+    <select id="k"><option value="">kendisi belirlesin</option><option value="is_fikri">İş fikri</option><option value="proje">Proje</option><option value="kisisel_hedef">Kişisel hedef</option><option value="arastirma_konusu">Araştırma konusu</option><option value="ozellik_istegi">Özellik isteği</option><option value="kaynak">Kaynak / bağlantı</option><option value="dusunce">Ham düşünce</option></select>
+    <button id="b">Kaydet</button>
+  </div>
+  <p class="hint">Kayıt bir talimat değildir ve MENTIS'e yeni yetki vermez. "Yalnız sakla" hiçbir iş başlatmaz. "Araştır" konuyu öğrenme sırasının başına koyar.</p>
+  <div id="msg" role="status" aria-live="polite"></div>
+</section>
+<div id="list"><div class="empty">yükleniyor…</div></div>
+</main>
+<script>
+const TR={YAKALANDI:"yakalandı",ANLASILDI:"anlaşıldı",ARASTIRILIYOR:"araştırılıyor",DEGERLENDIRILDI:"değerlendirildi",ONERILDI:"önerildi",ONAYLANDI:"onaylandı",PLANLANDI:"planlandı",YURUTULUYOR:"yürütülüyor",DOGRULANIYOR:"doğrulanıyor",TAMAMLANDI:"tamamlandı",DURAKLATILDI:"duraklatıldı",REDDEDILDI:"reddedildi"};
+const KIND={is_fikri:"iş fikri",proje:"proje",kisisel_hedef:"kişisel hedef",arastirma_konusu:"araştırma konusu",ozellik_istegi:"özellik isteği",kaynak:"kaynak",dusunce:"düşünce"};
+const INTENT={sakla:"yalnız kayıt",arastir:"araştır",degerlendir:"değerlendir",uygula:"uygula"};
+let token="";
+function el(t,a,...k){const e=document.createElement(t);for(const x in (a||{}))e.setAttribute(x,a[x]);for(const c of k){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+const when=ms=>new Date(ms).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+async function post(body){const r=await fetch("/api/fikir",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,token})});return r.json().catch(()=>({ok:false,error:"yanıt okunamadı"}));}
+function card(it){
+  const acts=el("div",{class:"row"});
+  for(const [s,l] of [["onaylandi","Onayla"],["duraklatildi","Duraklat"],["reddedildi","Reddet"]]){
+    const b=el("button",{class:"ghost"},l);b.onclick=async()=>{b.disabled=true;await post({action:"stage",record_id:it.record_id,stage:s});load();};acts.append(b);}
+  return el("article",{},
+    el("div",{class:"meta"},el("span",{class:"chip stage s-"+it.stage},TR[it.stage]||it.stage),el("span",{class:"chip"},KIND[it.kind]||it.kind),el("span",{class:"chip"},INTENT[it.intent]||it.intent),el("span",{},when(it.at_ms))),
+    el("p",{},it.text),acts,
+    it.events.length?el("details",{},el("summary",{},"Geçmiş ("+it.events.length+")"),el("ul",{},...it.events.map(e=>el("li",{},when(e.at_ms)+" · "+(TR[e.stage]||e.stage)+(e.note?" — "+e.note:""))))):null);
+}
+async function load(){try{const d=await fetch("/api/fikir",{cache:"no-store"}).then(r=>r.json());token=d.token;const L=document.getElementById("list");
+  document.getElementById("sub").textContent=d.items.length+" fikir kayıtlı";
+  L.replaceChildren(...(d.items.length?d.items.map(card):[el("div",{class:"empty"},"Henüz fikir yok. Yukarıdan ilkini ekle.")]));
+}catch(e){document.getElementById("sub").textContent="bağlantı yok";}}
+document.getElementById("b").onclick=async()=>{const t=document.getElementById("t"),m=document.getElementById("msg"),b=document.getElementById("b");
+  if(t.value.trim().length<10){m.textContent="En az 10 karakter yaz.";return;}
+  b.disabled=true;m.textContent="Kaydediliyor…";
+  const r=await post({text:t.value,intent:document.getElementById("i").value,kind:document.getElementById("k").value});
+  b.disabled=false;m.textContent=r.ok?"Kaydedildi.":"Kaydedilemedi: "+(r.error||r.message||"bilinmeyen hata");if(r.ok){t.value="";load();}};
+load();
+</script></body></html>

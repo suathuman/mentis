@@ -1,0 +1,21 @@
+# Yetkinlik haritası (ADR-087): MENTIS'in amaçlarına ulaşmak için hâkim olması gereken alanlar. Sistem bu haritaya bakıp hangi alanda
+# ne kadar ilke ve rapor biriktirdiğini sayar; en zayıf alanlar için kendi öğrenme sorularını yazar. Liste genişletilebilir.
+schema: yetkinlik/1
+areas:
+  - {id: arz-talep, name: "Arz, talep ve pazar dinamikleri", keys: [talep, arz, pazar büyüklüğü, pazar, piyasa]}
+  - {id: katma-deger, name: "Katma değer ve değer önerisi", keys: [katma değer, değer önerisi, fayda, farklılaş, konumland]}
+  - {id: musteri, name: "Müşteri tipleri ve müşteri anlama", keys: [müşteri, segment, alıcı, persona, görüşme]}
+  - {id: satis, name: "Satış ve müzakere", keys: [satış, teklif, itiraz, müzakere, kapanış, dönüşüm]}
+  - {id: para-akisi, name: "Para akışı, birim ekonomisi ve finans", keys: [nakit, gelir, kâr, marj, birim ekonomi, maliyet, fiyat]}
+  - {id: fiyat, name: "Fiyatlandırma", keys: [fiyat, ücret, paket, abonelik]}
+  - {id: pazarlama, name: "Pazarlama ve nöropazarlama", keys: [pazarlama, nöro, ikna, mesaj, marka, reklam, içerik]}
+  - {id: kanal, name: "Müşteri edinme kanalları", keys: [kanal, edinme, erişim, pazar yeri, arama, ortaklık]}
+  - {id: rekabet, name: "Rekabet ve kalıcı avantaj", keys: [rakip, rekabet, avantaj, geçiş maliyeti, ağ etkisi]}
+  - {id: trend, name: "Piyasa trendleri ve gündem", keys: [trend, gündem, benimse, öncü gösterge, kriz, durgunluk]}
+  - {id: girisim, name: "Girişimcilik ve iş modeli kurma", keys: [girişim, iş modeli, kurucu, başarısızlık, ürünleştir, saas]}
+  - {id: dogrulama, name: "Talep doğrulama ve deney", keys: [doğrula, deney, hipotez, ön satış, test, ölçüt]}
+  - {id: arastirma, name: "Araştırma ve kaynak değerlendirme", keys: [kaynak, araştırma, birincil, veri, kanıt]}
+  - {id: karar, name: "Düşünme ve karar verme", keys: [karar, yanılgı, beklenen değer, temel oran, belirsizlik]}
+  - {id: teslimat, name: "Ürün, teslimat ve operasyon", keys: [teslim, kalite, operasyon, süreç, otomasyon, yazılım]}
+  - {id: hukuk, name: "Hukuk, uyum ve veri koruma", keys: [hukuk, uyum, veri koruma, rıza, sözleşme, vergi]}
+  - {id: elde-tutma, name: "Müşteri elde tutma ve büyüme", keys: [elde tut, kayıp, tekrar satış, sadakat, büyüme, tavsiye]}

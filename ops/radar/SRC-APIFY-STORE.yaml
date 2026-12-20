@@ -1,0 +1,32 @@
+schema_version: 1
+source_id: SRC-APIFY-STORE
+version: 1
+name: Apify Store herkese açık araç listesi (resmî API)
+official_url: https://docs.apify.com/api/v2/store-get
+category: MARKET_DATA
+official: true
+scheme: https
+allowed_hosts:
+- api.apify.com
+path_prefixes:
+- /v2/store
+auth_mode: NONE
+usage_terms_ref: 'docs.apify.com/api/v2/store-get, Genel Koşullar ve Kabul Edilebilir Kullanım Politikası 13.11.2026''da okundu: uç nokta girişsiz yanıt veriyor
+  (12.11.2026 denemesi); koşullar listeyi resmî API ile okumayı yasaklamıyor; sunuculara aşırı yük yasak (AUP 2.1.1); Website/Services çoğaltılamaz ve dağıtılamaz
+  (Koşullar 5.2) — bu yüzden yalnız iç değerlendirme, yeniden yayım yok; hız sınırı belgede yazmıyor, temkinli sınır seçildi'
+personal_data_basis: NO_PERSONAL_DATA
+rate_limit_per_minute: 2
+cost_model:
+  unit: per_request
+  estimate_chf: 0
+retention_allowed: true
+redistribution_allowed: false
+reliability: MEDIUM
+independence_group: GROUP-APIFY
+owner_scope:
+  domain: VENTURES
+  project_id: null
+result_data_class: PUBLIC
+last_verified_at: '2026-11-13T00:00:00Z'
+next_review_at: '2027-05-13T00:00:00Z'
+status: APPROVED_FOR_SCOPE

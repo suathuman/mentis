@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MENTIS — Universe</title>
+<style>
+:root{--bg:#03050a;--panel:rgba(8,13,24,.62);--line:rgba(140,200,255,.14);--ink:#e6f1ff;--muted:#8aa0bd;--cy:#5fd4ff;--ok:#5fe0a0;--act:#ffc266;--bad:#ff7a70}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden}
+canvas{display:block;position:fixed;inset:0;outline:none}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(40,80,150,.16),rgba(3,5,10,0) 55%)}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.62) 100%)}
+canvas{z-index:0}
+.hud{position:fixed;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 10px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05)}
+#top{top:14px;left:14px;right:14px;padding:10px 14px;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+#top h1{font-size:13px;letter-spacing:.34em;margin:0;font-weight:600;color:var(--cy);text-shadow:0 0 18px rgba(95,212,255,.55)}
+#now{flex:1;min-width:200px}
+#now b{color:var(--act)}
+#fresh{font-size:12px;color:var(--muted)} #fresh.stale{color:var(--bad);font-weight:600}
+a.btn,button.btn{color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 10px;text-decoration:none;font:inherit;font-size:13px;cursor:pointer}
+a.btn:hover,button.btn:hover{border-color:var(--cy)}
+#legend{left:14px;bottom:14px;padding:10px 12px;max-width:250px}
+#legend .row{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer;user-select:none}
+#legend .row.off{opacity:.35}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+#legend small,#detail small{color:var(--muted)}
+#search{width:100%;margin-top:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 8px;font:inherit}
+#detail{right:14px;top:76px;width:min(380px,calc(100vw - 28px));max-height:calc(100vh - 100px);overflow:auto;padding:14px;display:none}
+#detail h2{font-size:16px;margin:2px 0 6px} #detail pre{white-space:pre-wrap;font:inherit;margin:8px 0;color:#cfe0f5}
+#detail .links{margin-top:8px} #detail .links div{padding:3px 0;cursor:pointer;color:var(--cy)}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-right:4px}
+#tip{position:fixed;z-index:3;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;display:none;max-width:320px}
+.lbl{position:fixed;z-index:1;pointer-events:none;font-size:10.5px;font-weight:600;letter-spacing:.22em;color:rgba(215,235,255,.82);transform:translate(-50%,-170%);white-space:nowrap;text-shadow:0 0 10px #000,0 0 2px #000}
+.lbl.sm{font-size:11px;font-weight:400;letter-spacing:.02em;color:rgba(200,228,250,.95);transition:opacity .25s;max-width:200px;overflow:hidden;text-overflow:ellipsis;transform:translate(-50%,-135%);text-shadow:0 0 6px #000}
+.lbl.sm.hot{font-size:11px;color:rgba(235,245,255,.95)}
+#err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:5;padding:24px;text-align:center}
+@media (max-width:700px){#legend{max-width:none;right:14px}#detail{top:auto;bottom:14px;left:14px;right:14px;width:auto;max-height:45vh}}
+
+/* ---- üst çubuk: marka · istasyonlar · durum · araçlar ---- */
+#top{top:12px;left:12px;right:12px;padding:0 8px 0 16px;height:46px;display:flex;gap:14px;align-items:center;flex-wrap:nowrap;border-radius:23px}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand i{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(95,212,255,.18),0 0 16px 2px rgba(95,212,255,.9)}
+.brand b{font-size:12px;letter-spacing:.42em;font-weight:600;color:#eaf6ff}
+#stations{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid var(--line);flex:none}
+#stations button{all:unset;cursor:pointer;font-size:12.5px;letter-spacing:.04em;padding:6px 16px;border-radius:999px;color:var(--muted);transition:color .2s,background .2s}
+#stations button:hover{color:var(--ink)}
+#stations button.on{color:#06121f;background:linear-gradient(180deg,#e9f7ff,#9fdcff);font-weight:600;box-shadow:0 0 18px rgba(95,212,255,.35)}
+#stations button:focus-visible,.ib:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+#now{flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#now b{color:var(--act);font-weight:600;letter-spacing:.08em;font-size:11px;margin-right:6px}
+#fresh{font-size:11.5px;color:var(--muted);flex:none;display:flex;align-items:center;gap:6px}
+#fresh::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+#fresh.stale::before{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.tools{display:flex;gap:2px;flex:none}
+.ib{all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:color .2s,background .2s}
+.ib:hover{color:var(--ink);background:rgba(255,255,255,.07)} .ib.on{color:var(--cy)}
+.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* ---- katmanlar ---- */
+#legend{left:12px;bottom:12px;padding:0;width:292px;max-width:calc(100vw - 24px);overflow:hidden}
+#legend .lh{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;user-select:none}
+#legend .lh b{font-size:10.5px;letter-spacing:.3em;font-weight:600;color:#cfe6fb}
+#legend .lh span{font-size:11.5px;color:var(--muted);margin-left:auto}
+#legend .lh svg{width:12px;height:12px;stroke:var(--muted);fill:none;stroke-width:1.8;transition:transform .25s}
+#legend.closed .lh svg{transform:rotate(180deg)} #legend.closed .lb{display:none}
+#legend .lb{padding:2px 12px 12px;border-top:1px solid var(--line)}
+#search{width:100%;margin:10px 0 8px;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:7px 10px 7px 30px;font:inherit;font-size:12.5px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238aa0bd' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5 14 14'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:9px 50%;background-size:14px}
+#search:focus{outline:none;border-color:rgba(95,212,255,.55);box-shadow:0 0 0 3px rgba(95,212,255,.12)}
+#search::placeholder{color:#6b7f9b}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:#cfe0f5;cursor:pointer;user-select:none;transition:opacity .2s,border-color .2s}
+.chip:hover{border-color:rgba(95,212,255,.4)} .chip.off{opacity:.36} .chip em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip .dot{width:7px;height:7px}
+.key{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:11px;color:var(--muted)} .key span{display:inline-flex;align-items:center;gap:5px} .key i{width:6px;height:6px;border-radius:50%}
+.lerr{display:block;color:var(--bad);font-size:11.5px;margin-top:8px}
+/* ---- istasyon bölmesi ---- */
+#station{right:12px;top:70px;bottom:12px;width:min(560px,calc(100vw - 24px));display:none;flex-direction:column;overflow:hidden}
+#station.open{display:flex}
+#station header{padding:16px 18px 12px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px}
+#station header h2{margin:0;font-size:11px;letter-spacing:.34em;font-weight:600;color:var(--cy)}
+#station header p{margin:5px 0 0;font-size:12.5px;color:var(--muted);line-height:1.4}
+#station .body{overflow:auto;padding:14px 18px 22px;scrollbar-width:thin;scrollbar-color:rgba(140,200,255,.25) transparent}
+#station h3{font-size:10.5px;letter-spacing:.26em;font-weight:600;color:#9fb6d3;margin:22px 0 10px;text-transform:uppercase}
+#station h3:first-child{margin-top:4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.03)}
+.tile small{display:block;font-size:10.5px;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.tile b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em} .tile b i{font-style:normal;font-size:11px;color:var(--muted);font-weight:400;margin-left:3px}
+.tile.real b{color:#eafff3} .tile u{display:block;text-decoration:none;font-size:11px;color:var(--muted);margin-top:3px}
+.meter{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden} .meter i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#5fd4ff,#9fdcff)}
+.note{font-size:11.5px;color:var(--muted);border-left:2px solid rgba(255,194,102,.6);padding:2px 0 2px 10px;margin:0 0 12px}
+.gap{margin:10px 0 2px} .gap .gl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px} .gap .gl span{color:var(--muted)}
+.track{position:relative;height:26px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.track .rng{position:absolute;top:8px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(95,212,255,.25),rgba(95,212,255,.7))}
+.track .exp{position:absolute;top:4px;width:2px;height:16px;background:#fff;box-shadow:0 0 8px #fff}
+.track .mk{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1px dashed rgba(255,209,102,.85)} .track .mk.s{border-left-color:rgba(217,166,255,.85)}
+.track .zero{position:absolute;top:0;bottom:0;width:0;border-left:1px solid rgba(255,255,255,.25)}
+.legendrow{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--muted);margin-top:8px} .legendrow span{display:inline-flex;align-items:center;gap:6px} .legendrow i{width:10px;height:0;border-top:1px dashed}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px} .flow div{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:rgba(255,255,255,.03)} .flow div b{font-variant-numeric:tabular-nums;margin-right:5px} .flow div.z{opacity:.55} .flow s{text-decoration:none;color:#51627c}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));margin-bottom:10px;cursor:pointer;transition:border-color .2s}
+.card:hover{border-color:rgba(95,212,255,.4)}
+.card h4{margin:0 0 6px;font-size:14.5px;font-weight:600} .card p{margin:6px 0;font-size:12.5px;color:#c5d6ec;line-height:1.45}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.bd{font-size:10.5px;letter-spacing:.04em;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.bd.stage{color:#bfeaff;border-color:rgba(95,212,255,.35)} .bd.ok{color:var(--ok);border-color:rgba(95,224,160,.4)} .bd.warn{color:var(--act);border-color:rgba(255,194,102,.4)} .bd.bad{color:var(--bad);border-color:rgba(255,122,112,.4)} .bd.mdl{color:#d9a6ff;border-color:rgba(217,166,255,.35)}
+table.n{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 2px} table.n th{font-weight:400;color:var(--muted);text-align:right;padding:3px 0 3px 8px;font-size:10.5px;letter-spacing:.05em} table.n th:first-child,table.n td:first-child{text-align:left;padding-left:0;color:var(--muted)}
+table.n td{text-align:right;padding:3px 0 3px 8px;font-variant-numeric:tabular-nums;border-top:1px solid rgba(140,200,255,.08)} table.n td.e{color:#fff;font-weight:600}
+.spark{display:flex;align-items:flex-end;gap:3px;height:34px;margin:10px 0 2px} .spark i{flex:1;border-radius:2px 2px 0 0;background:rgba(95,212,255,.55);min-height:1px} .spark i.neg{background:rgba(255,122,112,.5)}
+.kv{font-size:12px;color:#c5d6ec;margin:4px 0} .kv span{color:var(--muted)}
+details.as{margin-top:8px} details.as summary{cursor:pointer;font-size:11.5px;color:var(--cy);list-style:none} details.as summary::-webkit-details-marker{display:none}
+details.as table td:first-child{white-space:nowrap} details.as td.nt{text-align:left;color:var(--muted);font-size:11px;white-space:normal}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:12.5px} .empty code{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.06);color:var(--ink);font:12px ui-monospace,Menlo,monospace}
+.phase{margin-bottom:10px} .phase .ph{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;cursor:pointer} .phase .ph span{color:var(--muted);font-variant-numeric:tabular-nums}
+.phase ul{list-style:none;margin:8px 0 0;padding:0;display:none} .phase.open ul{display:block}
+.phase li{display:flex;gap:8px;align-items:baseline;font-size:12px;padding:4px 0;color:#c5d6ec;cursor:pointer} .phase li i{width:7px;height:7px;border-radius:50%;flex:none;transform:translateY(-1px)} .phase li small{color:var(--muted)}
+.bars div{display:grid;grid-template-columns:110px 1fr 24px;gap:8px;align-items:center;font-size:12px;margin:5px 0;color:#c5d6ec} .bars div span{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.rows div{font-size:12px;padding:7px 0;border-top:1px solid rgba(140,200,255,.08);color:#c5d6ec} .rows div:first-child{border-top:0} .rows small{display:block;color:var(--muted);margin-top:2px}
+body.st #detail{left:12px;right:auto;top:70px}
+@media (max-width:900px){#now{display:none} #station{top:66px}}
+@media (max-width:700px){#legend{width:auto;right:12px} .brand b{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="top" class="hud">
+  <div class="brand"><i></i><b>MENTIS</b></div>
+  <nav id="stations" aria-label="İstasyonlar">
+    <button data-st="evren" class="on" title="Tüm evren (1)">Evren</button>
+    <button data-st="kazanc" title="Kazanç istasyonu (2)">Kazanç</button>
+    <button data-st="gelisim" title="Gelişim istasyonu (3)">Gelişim</button>
+  </nav>
+  <div id="now">bağlanıyor…</div>
+  <span id="fresh"></span>
+  <div class="tools">
+    <button class="ib" id="home" title="Çekirdeğe dön (0)" aria-label="Çekirdeğe dön"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><circle cx="8" cy="8" r="6"/></svg></button>
+    <button class="ib" id="reset" title="Tümünü göster (F)" aria-label="Tümünü göster"><svg viewBox="0 0 16 16"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg></button>
+    <button class="ib" id="spin" title="Dönüşü aç/kapat" aria-label="Dönüşü aç/kapat"><svg viewBox="0 0 16 16"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4"/><path d="M13.5 2v3h-3"/></svg></button>
+    <button class="ib" id="tone" title="Renk: tek ton / türe göre" aria-label="Renk kipi"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 2v12" /><path d="M8 5h4.9M8 8h6M8 11h4.9"/></svg></button>
+    <button class="ib" id="helpb" title="Fare: sürükle = döndür · sağ tık ya da Shift+sürükle = kaydır · tekerlek = imlece yakınlaş. Klavye: ok tuşları = kaydır · + / − = yakınlaş · 0 = çekirdek · F = tümü · 1 2 3 = istasyonlar · Esc = kapat" aria-label="Gezinme yardımı"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M6.4 6.3a1.7 1.7 0 1 1 2.4 1.6c-.5.3-.8.7-.8 1.3M8 11.6v.1"/></svg></button>
+    <a class="ib" href="/zihin" title="MENTIS'in zihni (canlı)" aria-label="MENTIS'in zihni"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6"/></svg></a>
+    <a class="ib" href="/fikir" title="Fikir ve proje ekle" aria-label="Fikir ve proje ekle"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></a>
+    <a class="ib" href="/rapor" title="İş raporları" aria-label="İş raporları"><svg viewBox="0 0 16 16"><path d="M4 2h6l3 3v9H4z"/><path d="M6.5 8h4M6.5 10.5h4M6.5 5.5h2"/></svg></a>
+    <a class="ib" href="/" title="2B ilerleme ekranı" aria-label="2B ilerleme ekranı"><svg viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6h12M6 6v7.5"/></svg></a>
+  </div>
+</div>
+<div id="station" class="hud" aria-live="polite"></div>
+<div id="legend" class="hud"></div>
+<div id="detail" class="hud"></div>
+<div id="tip"></div>
+<div id="labels"></div>
+<div id="err" class="hud"></div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "/vendor/OrbitControls.js";
+import { EffectComposer } from "/vendor/postprocessing/EffectComposer.js";
+import { RenderPass } from "/vendor/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "/vendor/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "/vendor/postprocessing/OutputPass.js";
+
+const KIND = {
+  core:{c:0xffffff,n:"Çekirdek"}, area:{c:0x5fd4ff,n:"Alanlar"}, target:{c:0xffd166,n:"Kâr hedefleri"}, step:{c:0x7aa2ff,n:"Plan adımları"},
+  source:{c:0x9b8cff,n:"Arşiv kaynakları"}, project:{c:0x4de1c1,n:"Projelerin"}, folder:{c:0x38b8a0,n:"Alt klasörler"}, field:{c:0xff8fd0,n:"Profil alanları"}, profile:{c:0xffb3de,n:"Profil maddeleri"},
+  task:{c:0x8fe388,n:"Görevler"}, opportunity:{c:0xffd166,n:"Fırsat adayları"}, strategy:{c:0xb9f27c,n:"Strateji önerileri"}, skill:{c:0xff9f6b,n:"Talep edilen beceriler"}, model_call:{c:0xc0c8d8,n:"Model çağrıları"}, budget:{c:0xffa94d,n:"Bütçe"},
+  station:{c:0xffe2a8,n:"İstasyonlar"}, venture:{c:0x7df0c0,n:"Girişimler"}, knowledge:{c:0xd9a6ff,n:"Bilgi tabanları"}, rhythm:{c:0x9fdcff,n:"Ritimler"}};
+const STATUS = {done:0x5fe0a0, active:0xffc266, next:0x7aa2ff, waiting_user:0xcf9cee, planned:0x55627a, bad:0xff7a70, open:0x4de1c1, closed:0x6b6f8a};
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids){const e=document.createElement(tag);for(const k in (attrs||{})){if(k==="class")e.className=attrs[k];else if(k==="style")e.style.cssText=attrs[k];else e.setAttribute(k,attrs[k]);}
+  for(const c of kids){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({antialias:true}); }
+catch(e){ $("err").style.display="flex"; $("err").replaceChildren(el("div",{},"Bu tarayıcıda 3B çizim (WebGL) açılamadı. ",el("a",{class:"btn",href:"/"},"2B ekranı aç"))); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); document.body.prepend(renderer.domElement);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x03050a, 0.0011);
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 1, 4000); camera.position.set(0, 60, 420);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = .08; controls.autoRotate = !reduce; controls.autoRotateSpeed = .35;
+controls.minDistance = 30; controls.maxDistance = 1600; controls.rotateSpeed = .7; controls.zoomSpeed = .9; controls.panSpeed = .9;
+controls.zoomToCursor = true; controls.screenSpacePanning = true; controls.keyPanSpeed = 22; controls.listenToKeyEvents(window);
+renderer.domElement.addEventListener("pointerdown", () => { fly = null; }, {passive:true});      // kullanıcı tuttuğunda otomatik uçuş bırakır
+controls.addEventListener("start", () => { holding = true; }); controls.addEventListener("end", () => { holding = false; });
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .5, .55, .22); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+// Küre gövdesi: kenarlara doğru parlayan (fresnel) cam küre; ortada sıcak çekirdek. Renk ve parlaklık yalnızca kaydın türü/durumundan gelir.
+const ORB_V = "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }";
+const ORB_F = "uniform vec3 uColor; uniform float uDim; uniform float uHot; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1. - max(dot(vN, vV), 0.), 2.2); float core = pow(max(dot(vN, vV), 0.), 3.); vec3 c = uColor * (.22 + .42*core) + mix(uColor, vec3(1.), .45) * f * 1.05; c *= (1. + uHot); gl_FragColor = vec4(c * uDim, 1.); }";
+function orb(col){ return new THREE.ShaderMaterial({vertexShader: ORB_V, fragmentShader: ORB_F, uniforms: {uColor: {value: col}, uDim: {value: 1}, uHot: {value: 0}}}); }
+const RING = new THREE.TorusGeometry(1, .012, 8, 96);
+let fly = null, holding = false;
+function orbitHome(){ const x = (selected && nodes.get(selected)) || (station !== "evren" && nodes.get("station:" + station)) || nodes.get("mentis"); return x ? x.pos : null; }
+function flyTo(target, dist){ const dir = camera.position.clone().sub(controls.target).normalize(); fly = {t: target.clone(), p: target.clone().addScaledVector(dir, dist)}; }
+
+// arka plan: sabit yıldız tozu (veri değil; hareket etmez, yalnızca derinlik hissi)
+{ let s=7; const rnd=()=>((s=(s*16807)%2147483647)/2147483647);
+  for (const [count, size, color, spread] of [[2600, 1.1, 0x33486e, 3600], [500, 2.4, 0x5a78a8, 3000]]){
+    const g=new THREE.BufferGeometry(), p=new Float32Array(count*3);
+    for(let i=0;i<count;i++){ const u=rnd()*2-1, th=rnd()*6.2832, r=(.35+.65*Math.cbrt(rnd()))*spread/2, q=Math.sqrt(1-u*u); p[i*3]=r*q*Math.cos(th); p[i*3+1]=r*u; p[i*3+2]=r*q*Math.sin(th); }
+    g.setAttribute("position",new THREE.BufferAttribute(p,3));
+    scene.add(new THREE.Points(g,new THREE.PointsMaterial({color,size,sizeAttenuation:true,transparent:true,opacity:.7,depthWrite:false}))); } }
+
+function glowTexture(){const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");const g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.18,"rgba(255,255,255,.55)");g.addColorStop(.45,"rgba(255,255,255,.12)");g.addColorStop(1,"rgba(255,255,255,0)");
+  x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);}
+const GLOW = glowTexture(), SPHERE = new THREE.SphereGeometry(1, 40, 28);
+const group = new THREE.Group(); scene.add(group);
+let nodes = new Map(), edges = [], lineMesh = null, hidden = new Set(), selected = null, graphData = null, activeId = null;
+
+// Tek ton (varsayılan): buz mavisi ağ; renk yalnızca dikkat isteyen kayıtlarda değişir (şu an yürüyen adım, başarısız kayıt, seni bekleyen iş).
+const MONO = {core:0xffffff, area:0xd8f6ff, field:0xa6ecff, source:0x8fdcff, project:0x8fe6ff, target:0xbfeaff, budget:0xbfeaff, step:0x6fcff2, folder:0x4fb6dc, task:0x6fcff2, profile:0x7f9cff, model_call:0x8f8cff, opportunity:0x9fe8d8, skill:0xc8fff0, strategy:0xe6fbff};
+const ALERT = {active:0xffc266, bad:0xff7a70, waiting_user:0xd9a6ff};
+MONO.station = 0xffe2a8; MONO.venture = 0x9ff5cf; MONO.knowledge = 0xcdb4ff; MONO.rhythm = 0x9fdcff;
+let mono = true; try { mono = localStorage.getItem("mentis.universe.mono") !== "0"; } catch(e){}
+function colorOf(n){ if (mono) return ALERT[n.status] ?? (MONO[n.kind] ?? 0x6fcff2);
+  return (n.status && STATUS[n.status] !== undefined && n.kind !== "source") ? STATUS[n.status] : (KIND[n.kind]||KIND.step).c; }
+
+function layout(data, old){
+  const N = data.nodes, idx = new Map(N.map((n,i)=>[n.id,i]));
+  let s = 11; const rnd = () => ((s=(s*48271)%2147483647)/2147483647) - .5;
+  const P = N.map(n => old.has(n.id) ? old.get(n.id).pos.clone() : new THREE.Vector3(rnd()*300, rnd()*300, rnd()*300));
+  const fixed = N.map(n => old.has(n.id));
+  const coreI = idx.get("mentis");                               // MENTIS çekirdeği evrenin merkezidir: her zaman (0,0,0)
+  if (coreI !== undefined){ if (old.has("mentis") && P[coreI].lengthSq() > 1){ const off = P[coreI].clone(); P.forEach(v => v.sub(off)); } P[coreI].set(0,0,0); }
+  const E = data.edges.map(e => [idx.get(e.s), idx.get(e.t), e.kind === "mention" ? 120 : 34]).filter(e => e[0] !== undefined && e[1] !== undefined);
+  const d = new THREE.Vector3(), F = N.map(() => new THREE.Vector3());
+  const allNew = fixed.every(f => !f);
+  for (let it = 0, IT = allNew ? 380 : 120; it < IT; it++){
+    const cool = 1 - it/IT;
+    F.forEach(f => f.set(0,0,0));
+    for (let i=0;i<N.length;i++) for (let j=i+1;j<N.length;j++){
+      d.subVectors(P[i],P[j]); let l2 = d.lengthSq() + .01; const k = 1100/l2; d.multiplyScalar(k/Math.sqrt(l2)); F[i].add(d); F[j].sub(d); }
+    for (const [a,b,len] of E){ d.subVectors(P[b],P[a]); const l = d.length() + .01, k = (l-len)*.02*(len>100?.25:1); d.multiplyScalar(k/l); F[a].add(d); F[b].sub(d); }
+    for (let i=0;i<N.length;i++){ if (i === coreI || (fixed[i] && !allNew)) continue; F[i].addScaledVector(P[i], -.014); const m = F[i].length(); if (m > 14) F[i].multiplyScalar(14/m); P[i].addScaledVector(F[i], cool*1.6 + .1); }
+  }
+  return P;
+}
+
+function rebuild(data){
+  const old = nodes; const P = layout(data, old);
+  group.clear(); nodes = new Map();
+  const deg = new Map(); data.edges.forEach(e => { deg.set(e.s,(deg.get(e.s)||0)+1); deg.set(e.t,(deg.get(e.t)||0)+1); });
+  data.nodes.forEach((n,i) => {
+    const isCore = n.kind === "core";
+    const col = new THREE.Color(colorOf(n)), r = isCore ? 17 : ((n.size||1) * 1.5 + Math.min(4, Math.sqrt(deg.get(n.id)||0) * .55));
+    const mesh = new THREE.Mesh(SPHERE, orb(col));
+    mesh.scale.setScalar(r); mesh.position.copy(P[i]); mesh.userData.id = n.id;
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:col,transparent:true,opacity: n.status==="planned"||n.status==="closed" ? .06 : .16,blending:THREE.AdditiveBlending,depthWrite:false}));
+    glow.scale.setScalar(r*(isCore ? 7.5 : 5.5)); glow.position.copy(P[i]); if (isCore){ glow.material.opacity = .34; mesh.material.uniforms.uHot.value = .55; }
+    if (n.status==="planned"||n.status==="closed") mesh.material.uniforms.uDim.value = .45;
+    group.add(mesh, glow);
+    if (n.kind==="area"||n.kind==="core"||n.kind==="station"){ for (const [k, tilt] of (isCore ? [[1.7, .5], [2.2, -.9], [2.8, 1.35]] : [[1.9, .5], [2.5, -.9]])){ const ring = new THREE.Mesh(RING, new THREE.MeshBasicMaterial({color: col, transparent:true, opacity:.5}));
+      ring.scale.setScalar(r*k); ring.position.copy(P[i]); ring.rotation.set(Math.PI/2 + tilt, tilt*.6, 0); group.add(ring); } }
+    nodes.set(n.id, {n, mesh, glow, pos:P[i], r, links:[], base: n.status==="planned"||n.status==="closed" ? .45 : 1, col});
+  });
+  edges = data.edges.filter(e => nodes.has(e.s) && nodes.has(e.t));
+  edges.forEach(e => { nodes.get(e.s).links.push(e.t); nodes.get(e.t).links.push(e.s); });
+  drawEdges(); applyFilter(); legend(data);
+  activeId = [...nodes.values()].find(x => x.n.kind==="step" && x.n.status==="active")?.n.id || null;
+  if (selected && nodes.has(selected)) show(selected); else if (selected) { selected = null; $("detail").style.display="none"; }
+  labels();
+  if (!fitted){ fitted = true; fit(); }
+}
+let fitted = false, fitDist = 420;
+function fit(){ const c = new THREE.Vector3(); if (!nodes.has("mentis")){ for (const x of nodes.values()) c.add(x.pos); c.multiplyScalar(1/Math.max(1,nodes.size)); }
+  let R = 60; for (const x of nodes.values()) R = Math.max(R, x.pos.distanceTo(c)); fitDist = R * 1.55;
+  if (!introDone){ introDone = true; controls.target.copy(c); camera.position.set(c.x, c.y + R*.5, c.z + fitDist*2.4); }
+  fly = {t: c.clone(), p: new THREE.Vector3(c.x, c.y + R*.2, c.z + fitDist)}; }
+let introDone = false;
+function drawEdges(){
+  if (lineMesh){ group.remove(lineMesh); lineMesh.geometry.dispose(); }
+  const vis = edges.filter(e => !hidden.has(nodes.get(e.s).n.kind) && !hidden.has(nodes.get(e.t).n.kind));
+  const pos = new Float32Array(vis.length*6), col = new Float32Array(vis.length*6);
+  vis.forEach((e,i) => { const a=nodes.get(e.s), b=nodes.get(e.t); a.pos.toArray(pos,i*6); b.pos.toArray(pos,i*6+3);
+    const hot = selected && (e.s===selected||e.t===selected), k = hot ? .5 : selected ? .04 : e.kind==="mention" ? (mono ? .2 : .14) : (mono ? .34 : .24);
+    [a,b].forEach((x,j) => { const c = hot ? {r:1,g:.86,b:.55} : x.col; col[i*6+j*3]=c.r*k; col[i*6+j*3+1]=c.g*k; col[i*6+j*3+2]=c.b*k; }); });
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos,3)); g.setAttribute("color", new THREE.BufferAttribute(col,3));
+  lineMesh = new THREE.LineSegments(g, new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:.9, blending:THREE.AdditiveBlending, depthWrite:false}));
+  group.add(lineMesh);
+}
+function applyFilter(){
+  const q = ($("search")?.value || "").trim().toLocaleLowerCase("tr");
+  for (const x of nodes.values()){
+    const vis = !hidden.has(x.n.kind); x.mesh.visible = x.glow.visible = vis;
+    const match = !q || x.n.label.toLocaleLowerCase("tr").includes(q) || (x.n.detail||"").toLocaleLowerCase("tr").includes(q);
+    const near = !selected || x.n.id===selected || x.links.includes(selected);
+    const dim = !(match && near);
+    x.mesh.material.uniforms.uDim.value = dim ? .08 : x.base; x.mesh.material.uniforms.uHot.value = x.n.id===selected ? .8 : 0;
+    x.glow.material.opacity = dim ? .01 : (x.base < 1 ? .06 : .16);
+  }
+  drawEdges();
+}
+let legendOpen = true; try { legendOpen = localStorage.getItem("mentis.universe.layers") !== "0"; } catch(e){}
+function svgEl(d){ const NS="http://www.w3.org/2000/svg", g=document.createElementNS(NS,"svg"); g.setAttribute("viewBox","0 0 12 12"); const p=document.createElementNS(NS,"path"); p.setAttribute("d",d); g.append(p); return g; }
+function legend(data){
+  const L = $("legend"); const q = $("search")?.value || "", hadFocus = document.activeElement === $("search");
+  L.className = "hud" + (legendOpen ? "" : " closed");
+  const head = el("div",{class:"lh",role:"button",tabindex:"0","aria-expanded":String(legendOpen)}, el("b",{},"KATMANLAR"), el("span",{},`${data.nodes.length} düğüm · ${data.edges.length} bağ`), svgEl("M2.5 4.5 6 8l3.5-3.5"));
+  const tog = () => { legendOpen = !legendOpen; try { localStorage.setItem("mentis.universe.layers", legendOpen ? "1" : "0"); } catch(e){} legend(data); };
+  head.onclick = tog; head.onkeydown = e => { if (e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } };
+  const chips = el("div",{class:"chips"}, ...Object.entries(KIND).filter(([k]) => data.counts[k]).map(([k,v]) => {
+    const c = el("span",{class:"chip"+(hidden.has(k)?" off":""),role:"switch",tabindex:"0","aria-checked":String(!hidden.has(k))},
+      el("span",{class:"dot",style:"background:#"+colorOf({kind:k}).toString(16).padStart(6,"0")}), v.n, el("em",{}, data.counts[k]));
+    const t = () => { hidden.has(k) ? hidden.delete(k) : hidden.add(k); applyFilter(); legend(data); labels(); };
+    c.onclick = t; c.onkeydown = e => { if (e.key==="Enter"||e.key===" "){ e.preventDefault(); t(); } }; return c; }));
+  const keys = mono ? [["#ffc266","şu an yürüyen"],["#ff7a70","başarısız"],["#d9a6ff","seni bekleyen"]] : [["#5fe0a0","tamam"],["#ffc266","şu an"],["#7aa2ff","sıradaki"],["#55627a","planlı"],["#ff7a70","başarısız"]];
+  const body = el("div",{class:"lb"}, el("input",{id:"search",placeholder:"Ara: proje, hedef, adım…",value:q,"aria-label":"Düğümlerde ara"}), chips,
+    el("div",{class:"key"}, ...keys.map(([c,t]) => el("span",{}, el("i",{style:"background:"+c}), t))));
+  if (data.meta.profile_error) body.append(el("small",{class:"lerr"},"Profil okunamadı: "+data.meta.profile_error));
+  if (!data.meta.install) body.append(el("small",{class:"lerr"},"Kurulum bulunamadı: yalnızca plan gösteriliyor."));
+  L.replaceChildren(head, body);
+  $("search").oninput = applyFilter; if (hadFocus){ const i = $("search"); i.focus(); i.setSelectionRange(q.length, q.length); }
+}
+function show(id){
+  selected = id; const x = nodes.get(id), D = $("detail"); D.style.display = "block";
+  D.replaceChildren(el("button",{class:"btn",style:"float:right"},"Kapat"), el("span",{class:"tag"},(KIND[x.n.kind]||{n:x.n.kind}).n), el("span",{class:"tag"},({done:"tamamlandı",active:"şu an",next:"sıradaki",planned:"planlı",bad:"başarısız",waiting_user:"seni bekliyor",open:"alıntıya açık",closed:"yalnızca yerel"})[x.n.status] || "kayıt"),
+    el("h2",{},x.n.label), el("pre",{},x.n.detail||""), el("small",{},x.links.length+" bağlantı"),
+    el("div",{class:"links"}, ...x.links.slice(0,40).map(l => { const d = el("div",{},"→ "+nodes.get(l).n.label); d.onclick = () => focus(l); return d; })));
+  D.querySelector("button").onclick = () => { selected = null; D.style.display = "none"; applyFilter(); labels(); };
+  applyFilter(); labels();
+}
+function focus(id){ const x = nodes.get(id); if (!x) return; show(id); flyTo(x.pos, 120 + x.r*8); }
+
+const labelBox = $("labels"); let labelEls = [];
+function labels(){ labelBox.replaceChildren(); labelEls = [...nodes.values()].filter(x => !hidden.has(x.n.kind)).map(x => { const big = ["core","area","field","station"].includes(x.n.kind), hot = x.n.id===selected || (selected && x.links.includes(selected)); const e = el("div",{class:"lbl"+(big?"":" sm")+(hot?" hot":"")}, big ? x.n.label.toLocaleUpperCase("tr") : x.n.label.length > 34 ? x.n.label.slice(0,33)+"…" : x.n.label); e._big = big; e._hot = hot; e._hub = x.links.length >= 8; labelBox.append(e); return [x,e]; }); }
+const v3 = new THREE.Vector3();
+// Etiket yoğunluğu: uzaktan yalnızca çekirdek/alan/merkez adları; bir bölgeye yaklaştıkça oradaki düğümlerin adı yumuşakça belirir.
+const NEAR = 95, FAR = 190;
+function placeLabels(){ for (const [x,e] of labelEls){ v3.copy(x.pos).project(camera);
+  const dist = camera.position.distanceTo(x.pos), hub = e._big || e._hot || e._hub;
+  const a = hub ? 1 : selected ? 0 : Math.max(0, Math.min(1, (FAR + x.r*6 - dist) / (FAR - NEAR)));
+  const on = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05 && a > .02;
+  if (on) e.style.opacity = hub ? "" : (a * (dist < NEAR ? .95 : .7)).toFixed(2);
+  e.style.display = on ? "" : "none"; if (on){ e.style.left = ((v3.x+1)/2*innerWidth)+"px"; e.style.top = ((1-v3.y)/2*innerHeight)+"px"; } } }
+
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let hover = null, downAt = null;
+function pick(ev){ mouse.set(ev.clientX/innerWidth*2-1, -(ev.clientY/innerHeight)*2+1); ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects([...nodes.values()].filter(x => x.mesh.visible).map(x => x.mesh))[0]; return hit ? hit.object.userData.id : null; }
+renderer.domElement.addEventListener("pointermove", ev => { hover = pick(ev); const T = $("tip");
+  if (hover){ T.style.display = "block"; T.textContent = nodes.get(hover).n.label; T.style.left = Math.min(ev.clientX+14, innerWidth-330)+"px"; T.style.top = (ev.clientY+14)+"px"; renderer.domElement.style.cursor = "pointer"; }
+  else { T.style.display = "none"; renderer.domElement.style.cursor = "grab"; } });
+renderer.domElement.addEventListener("pointerdown", ev => { downAt = [ev.clientX, ev.clientY]; fly = null; });
+renderer.domElement.addEventListener("wheel", () => { fly = null; }, {passive:true});
+renderer.domElement.addEventListener("pointerup", ev => { if (!downAt || Math.hypot(ev.clientX-downAt[0], ev.clientY-downAt[1]) > 5) return; const id = pick(ev);
+  if (id) focus(id); else if (selected){ selected = null; $("detail").style.display = "none"; applyFilter(); labels(); } });
+const spinUi = () => $("spin").classList.toggle("on", controls.autoRotate); spinUi();
+$("spin").onclick = () => { controls.autoRotate = !controls.autoRotate; spinUi(); };
+$("reset").onclick = fit;
+if ($("home")) $("home").onclick = () => { const c = nodes.get("mentis"); if (c) { flyTo(c.pos, 150); focus("mentis"); } };
+addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; if (e.key === "0" || e.key === "Home") $("home")?.click(); if (e.key === "f" || e.key === "F") fit(); if ("123".includes(e.key)) goStation(["evren","kazanc","gelisim"][+e.key-1]);
+  if (e.key === "+" || e.key === "=") { fly = null; camera.position.lerp(controls.target, .18); } if (e.key === "-") { fly = null; camera.position.lerpVectors(controls.target, camera.position, 1.22); } });
+const toneText = () => { $("tone").classList.toggle("on", !mono); $("tone").title = "Renk: " + (mono ? "tek ton" : "türe göre") + " (değiştir)"; }; toneText();
+$("tone").onclick = () => { mono = !mono; try { localStorage.setItem("mentis.universe.mono", mono ? "1" : "0"); } catch(e){} toneText(); if (graphData) rebuild(graphData); };
+addEventListener("resize", () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); });
+addEventListener("keydown", e => { if (e.key !== "Escape") return; if (selected){ selected = null; $("detail").style.display = "none"; applyFilter(); labels(); } else if (station !== "evren") goStation("evren"); });
+
+// ---- İstasyonlar: evrende iki durak; ayrıntı sağ bölmede. Sayılar /api/stations'tan (yalnızca kayıt); tahmin her yerde "TAHMİN" etiketiyle.
+let station = "evren", stData = null, stSig = "";
+const chf = n => (n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("de-CH");
+const ST_COL = {done:"#5fe0a0", active:"#ffc266", next:"#7aa2ff", waiting_user:"#d9a6ff", planned:"#55627a", bad:"#ff7a70"};
+const ST_TR = {done:"tamam", active:"şu an", next:"sıradaki", waiting_user:"seni bekliyor", planned:"planlı"};
+function viewOffset(){ const w = station === "evren" || innerWidth < 900 ? 0 : Math.min(560, innerWidth-24) / 2;
+  if (w) camera.setViewOffset(innerWidth, innerHeight, w, 0, innerWidth, innerHeight); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+function goStation(name){
+  station = name; document.body.classList.toggle("st", name !== "evren");
+  for (const b of $("stations").children) b.classList.toggle("on", b.dataset.st === name);
+  viewOffset(); renderStation();
+  if (name === "evren"){ $("station").classList.remove("open"); fit(); return; }
+  const x = nodes.get("station:" + name); if (x){ selected = null; $("detail").style.display = "none"; applyFilter(); labels(); flyTo(x.pos, 190); }
+}
+for (const b of $("stations").children) b.onclick = () => goStation(b.dataset.st);
+function tile(label, value, unit, sub, cls){ return el("div",{class:"tile"+(cls?" "+cls:"")}, el("small",{},label), el("b",{},value, unit ? el("i",{},unit) : null), sub ? el("u",{},sub) : null); }
+function gapRow(title, sc, key, t){
+  const lo = sc.kotumser[key], ex = sc.beklenen[key], hi = sc.iyimser[key], tgt = t[key] || 0, str = t["stretch_"+key] || 0;
+  const min = Math.min(0, lo), max = Math.max(hi, str, tgt, 1) * 1.04, pos = v => ((v - min) / (max - min) * 100).toFixed(2) + "%";
+  const tr = el("div",{class:"track"}, el("div",{class:"zero",style:"left:"+pos(0)}), el("div",{class:"rng",style:`left:${pos(lo)};width:calc(${pos(hi)} - ${pos(lo)})`}), el("div",{class:"exp",style:"left:"+pos(ex)}),
+    tgt ? el("div",{class:"mk",style:"left:"+pos(tgt),title:"Resmî hedef CHF "+chf(tgt)}) : null, str ? el("div",{class:"mk s",style:"left:"+pos(str),title:"Aspirasyon CHF "+chf(str)}) : null);
+  return el("div",{class:"gap"}, el("div",{class:"gl"}, el("b",{},title), el("span",{},`TAHMİN: ${chf(lo)} / ${chf(ex)} / ${chf(hi)} CHF · hedef ${chf(tgt)}`)), tr);
+}
+function ventureCard(v){
+  const r = v.record, f = v.forecast, sc = f.scenarios, conf = {COK_DUSUK:["çok düşük güven","bad"], DUSUK:["düşük güven","warn"], ORTA:["orta güven","warn"], YUKSEK:["yüksek güven","ok"]}[f.confidence];
+  const months = sc.beklenen.months, mx = Math.max(1, ...months.map(m => Math.abs(m.profit_chf)));
+  const A = {price_chf:"Fiyat (CHF)", first_sale_day:"İlk satış (gün)", new_customers_per_month:"Aylık yeni müşteri", delivery_cost_chf_per_sale:"Teslim maliyeti / satış", fixed_cost_chf_per_month:"Aylık sabit gider"};
+  const c = el("div",{class:"card",tabindex:"0"},
+    el("div",{class:"badges"}, el("span",{class:"bd stage"},v.stage_tr), el("span",{class:"bd "+(v.accepted_by_user?"ok":"")},v.accepted_by_user?"kabul edildi":"öneri"), el("span",{class:"bd "+conf[1]},conf[0]),
+      r.origin==="MODEL" ? el("span",{class:"bd mdl"},"MENTIS'in önerisi") : null, r.recurring ? el("span",{class:"bd"},"abonelik") : null),
+    el("h4",{},r.name), el("p",{},r.summary), el("div",{class:"kv"}, el("span",{},"Nasıl kazanır: "), r.earns_by),
+    el("div",{class:"spark",title:"Beklenen senaryo: 6 aylık aylık kâr TAHMİNİ"}, ...months.map(m => el("i",{class:m.profit_chf<0?"neg":"",style:"height:"+Math.max(3,Math.abs(m.profit_chf)/mx*100).toFixed(0)+"%",title:`${m.month}. ay: CHF ${chf(m.profit_chf)}`}))),
+    el("table",{class:"n"}, el("tr",{}, el("th",{},"Aylık kâr TAHMİNİ"), el("th",{},"kötümser"), el("th",{},"beklenen"), el("th",{},"iyimser")),
+      el("tr",{}, el("td",{},"90. gün"), el("td",{},chf(sc.kotumser.day_90_monthly_profit_chf)), el("td",{class:"e"},chf(sc.beklenen.day_90_monthly_profit_chf)), el("td",{},chf(sc.iyimser.day_90_monthly_profit_chf))),
+      el("tr",{}, el("td",{},"180. gün"), el("td",{},chf(sc.kotumser.day_180_monthly_profit_chf)), el("td",{class:"e"},chf(sc.beklenen.day_180_monthly_profit_chf)), el("td",{},chf(sc.iyimser.day_180_monthly_profit_chf))),
+      el("tr",{}, el("td",{},"İlk satışa gün"), el("td",{},sc.kotumser.first_sale_day), el("td",{class:"e"},sc.beklenen.first_sale_day), el("td",{},sc.iyimser.first_sale_day))),
+    el("div",{class:"kv"}, el("span",{},"Güven: "), f.confidence_reason), el("div",{class:"kv"}, el("span",{},"Gerçekleşen: "), `gelir CHF ${chf(v.realized.revenue_chf)} · satış ${v.realized.sales} · harcanan CHF ${v.realized.spent_chf.toFixed(2)}`),
+    ...((r.checks||[]).length ? [el("details",{class:"as"}, el("summary",{},`Öğrenilmiş ilkelerle sınama (${r.checks.length})`), ...r.checks.map(c => el("div",{class:"kv"}, c)))] : []),
+    ...(r.blockers||[]).map(b => el("div",{class:"kv"}, el("span",{},"Engel: "), b)), el("div",{class:"kv"}, el("span",{},"Sıradaki adım: "), r.next_step),
+    el("details",{class:"as"}, el("summary",{},"Varsayımlar ve dayanakları"), el("table",{class:"n"}, el("tr",{}, el("th",{},""), el("th",{},"düşük"), el("th",{},"beklenen"), el("th",{},"yüksek"), el("th",{},"dayanak")),
+      ...Object.entries(r.assumptions).flatMap(([k,a]) => [el("tr",{}, el("td",{},A[k]||k), el("td",{},a.low), el("td",{class:"e"},a.expected), el("td",{},a.high), el("td",{},a.basis==="EVIDENCE"?"kanıt":"varsayım")),
+        el("tr",{}, el("td",{class:"nt",colspan:"5"},a.note))]))));
+  c.querySelectorAll("details").forEach(d => d.onclick = e => e.stopPropagation());
+  c.onclick = () => focus("venture:" + r.venture_id); return c;
+}
+function renderKazanc(k){
+  if (k.error) return [el("div",{class:"empty"},"Kazanç verisi okunamadı: "+k.error)];
+  const t = k.targets || {}, sp = k.spend_chf, P = k.pipeline, ft = k.forecast_total, sc = {kotumser:{day_90:ft.kotumser.day_90, day_180:ft.kotumser.day_180}, beklenen:ft.beklenen, iyimser:ft.iyimser};
+  const flow = [["fırsat adayı",P.opportunities],["teslimat kanıtı",P.delivery_proofs],["teklif taslağı",P.proposals],["gönderilen teklif",P.sent_offers],["ödeyen müşteri",P.paying_customers]];
+  return [el("p",{class:"note"},k.label),
+    el("h3",{},"Gerçekleşen"),
+    el("div",{class:"tiles"}, tile("GELİR", chf(k.realized.revenue_chf), "CHF", k.realized.sales+" satış", "real"), tile("FAALİYET KÂRI", (k.realized.operating_profit_chf < 0 ? "−" : "") + Math.abs(k.realized.operating_profit_chf).toFixed(2), "CHF", "gelir − harcama", "real"),
+      (() => { const x = tile("HARCAMA (BU AY)", sp.total.toFixed(2), "/ "+sp.monthly_cap, `CORE ${sp.CORE.toFixed(2)} · VENTURES ${sp.VENTURES.toFixed(2)} · EVOLUTION ${sp.EVOLUTION.toFixed(2)}`); x.append(el("div",{class:"meter"}, el("i",{style:"width:"+Math.min(100,sp.total/sp.monthly_cap*100).toFixed(1)+"%"}))); return x; })()),
+    el("div",{class:"kv",style:"margin-top:8px"}, el("span",{},"Not: "), k.realized.note),
+    k.spend_classes ? el("div",{class:"tiles"}, tile("GERÇEK NAKİT", k.spend_classes.cash.toFixed(2), "CHF", "cepten çıkan", "real"), tile("ABONELİK PAYI", k.spend_classes.subscription.toFixed(2), "CHF", "Claude/Codex liste fiyatı · nakit değil"), tile("İŞLENMEMİŞ", k.spend_classes.unprocessed.toFixed(2), "CHF", "yanıtı gelmemiş çağrı")) : null,
+    k.spend_classes ? el("div",{class:"kv"}, el("span",{},"Harcama sınıfları: "), k.spend_classes.note) : null,
+    el("h3",{},"Hedefe uzaklık — tahmin"),
+    k.ventures.length ? el("div",{}, gapRow("90. gün aylık kâr", sc, "day_90", t), gapRow("180. gün aylık kâr", sc, "day_180", t),
+      el("div",{class:"legendrow"}, el("span",{}, el("i",{style:"border-top:2px solid #fff;width:2px;height:10px;border-left:0"}),"beklenen"), el("span",{}, el("i",{style:"border-top:6px solid rgba(95,212,255,.6);border-radius:3px"}),"kötümser–iyimser aralığı"),
+        el("span",{}, el("i",{style:"border-color:rgba(255,209,102,.9)"}),`resmî hedef ${chf(t.day_90||0)} / ${chf(t.day_180||0)}`), el("span",{}, el("i",{style:"border-color:rgba(217,166,255,.9)"}),`aspirasyon ${chf(t.stretch_day_90||0)} / ${chf(t.stretch_day_180||0)}`)))
+      : el("div",{class:"tiles"}, tile("RESMÎ HEDEF", chf(t.day_90||0)+" / "+chf(t.day_180||0), "CHF", "90. gün / 180. gün aylık kâr"), tile("ASPİRASYON", chf(t.stretch_day_90||0)+" / "+chf(t.stretch_day_180||0), "CHF", "senin 5 kat hedefin")),
+    el("h3",{},"Satış hattı"), el("div",{class:"flow"}, ...flow.flatMap(([n,v],i) => [i ? el("s",{},"→") : null, el("div",{class:v?"":"z"}, el("b",{},v), n)])),
+    el("h3",{},`Girişimler (${k.ventures.length})`),
+    ...(k.ventures.length ? k.ventures.map(ventureCard) : [el("div",{class:"empty"},"Henüz girişim kaydı yok. MENTIS kanıtlara bakıp kendi önerilerini üretebilir:", el("br"), el("code",{},"mentis ventures propose"))]),
+    ...(k.ticari ? [el("h3",{},"Otonom ticari doğrulama (gerçek kayıtlar)"),
+      k.ticari.dongu.length ? el("div",{class:"rows"}, ...k.ticari.dongu.map(r => el("div",{}, el("span",{class:"bd "+(r.gecersiz_kilan?"bad":r.sonuc==="DEVAM"&&r.dogrulanmis_odeme?"ok":r.sonuc?"warn":"stage"),style:"margin-right:8px"}, r.gecersiz_kilan ? "GEÇERSİZ KILINDI ("+r.gecersiz_kilan+")" : (r.sonuc || r.durum)),
+        el("span",{class:"bd",style:"margin-right:8px"}, "kanıt: "+(r.kanit_durumu||"—")), r.hedef+` · ${r.adim||"araştırma"} · tur ${r.tur_no}`+(r.odak?` · odak: ${r.odak}`:""),
+        el("small",{}, `${r.ozet}${r.gorev?" · görev "+r.gorev+" ("+(r.gorev_durumu||"?")+")":""}${r.sonraki_karar?" · sonraki karar "+r.sonraki_karar:""} · başlatan: ${r.baslatan || "kayıt yok"}`))))
+        : el("div",{class:"empty"},"Henüz otonom ticari doğrulama yok (ritim imzası bekliyor olabilir)."),
+      ...(k.ticari.kanit ? [el("h3",{},"Keşfin kanıt türleri — aynı puanla karşılaştırılmaz"),
+        el("div",{class:"badges"}, ...Object.entries(k.ticari.kanit.tur).map(([n,v]) => el("span",{class:"bd"}, `${n}: ${v}`))),
+        el("div",{class:"badges"}, ...Object.entries(k.ticari.kanit.duzey).map(([n,v]) => el("span",{class:"bd "+(n==="hizmet_alimi_kaniti_degil"?"":"ok")}, `${n}: ${v}`))),
+        el("div",{class:"kv"}, el("span",{},"Hiç aday olmayan kanıt düzeyleri: "), k.ticari.kanit.eksik_duzeyler.join(", ") || "yok")] : [])] : []),
+    ...(k.talep_hatti ? [el("h3",{},"Talep hattı — MENTIS'in iç fırsat kartları (taslak; hiçbir şey gönderilmedi)"),
+      !k.talep_hatti.etkin ? el("div",{class:"empty"}, "Hat kapalı: VEN-TALEP-HATTI kaydı yok. Açmak senin kararın: ", el("code",{},"ops/talep-hatti-kaydet.sh")) :
+      el("div",{class:"kv"}, el("span",{},"Bugün: "), `${k.talep_hatti.bugun.kart} kart · ${k.talep_hatti.bugun.model_cagrisi}/${k.talep_hatti.bugun.tavan} model çağrısı · ${k.talep_hatti.etiket}`),
+      ...(((k.talep_hatti.haftalik||{}).ilk5||[]).length ? [el("h3",{},`Bu haftanın en iyi ${k.talep_hatti.haftalik.ilk5.length} fırsatı (${k.talep_hatti.haftalik.hafta}) — seçmek senin`),
+        el("div",{class:"rows"}, ...k.talep_hatti.haftalik.ilk5.map(p => el("div",{}, el("span",{class:"bd "+(p.kullanici_karari==="KABUL"?"ok":p.kullanici_karari==="RET"?"bad":"stage"),style:"margin-right:8px"}, p.kullanici_karari||"karar bekliyor"),
+          `${p.card_id} · ${p.alici||"?"} · ${p.karar||""}${p.butce?` · ${Math.round(p.butce).toLocaleString("de-CH")} ${p.para_birimi||""}`:""}${p.chf?` ≈ CHF ${Math.round(p.chf).toLocaleString("de-CH")}`:""}`, el("small",{}, p.gerekce)))),
+        el("div",{class:"kv"}, el("span",{},"Dosya: "), k.talep_hatti.haftalik.dosya || "—"), el("div",{class:"kv"}, el("code",{},"mentis talep karar <kart> KABUL|RET --not \"...\""))] : []),
+      ...((k.talep_hatti.kartlar||[]).length ? [el("h3",{},`Son kartlar (${k.talep_hatti.kartlar.length})`), el("div",{class:"rows"}, ...k.talep_hatti.kartlar.map(c => el("div",{},
+          el("span",{class:"bd "+(c.enjeksiyon?"bad":c.karar==="TEKLIF_HAZIRLA"?"ok":"stage"),style:"margin-right:8px"}, c.enjeksiyon ? "ENJEKSİYON İŞARETİ" : (c.karar||c.durum)),
+          `${c.card_id} · ${c.alici||"?"} · ${c.baslik}`, el("small",{}, `${c.etiket||""}${c.butce?` · ${Math.round(c.butce).toLocaleString("de-CH")} ${c.para_birimi||""}`:""}${c.chf?` ≈ CHF ${Math.round(c.chf).toLocaleString("de-CH")}`:""}${c.son_tarih?" · son tarih "+c.son_tarih:""}${c.taslak?" · iç taslak var (gönderilmez)":""}${c.enjeksiyon?" · desen: "+c.enjeksiyon_deseni.join(", "):""}${c.kullanici_karari?" · kararın: "+c.kullanici_karari:""}`))))] : [])] : []),
+    ...(k.experiments.length ? [el("h3",{},"Deneyler"), el("div",{class:"rows"}, ...k.experiments.map(e => el("div",{}, el("span",{class:"bd "+(e.status==="STOPPED"?"warn":"stage"),style:"margin-right:8px"},e.status), e.hypothesis, ...(e.lessons.length ? [el("small",{},"Ders: "+e.lessons.join(" · "))] : []))))] : [])];
+}
+function renderGelisim(g){
+  const m = g.mind, q = g.quality || {}, sk = Object.entries(g.capabilities.skills), mx = Math.max(1, ...sk.map(x => x[1]));
+  return [...(g.uyarilar||[]).map(u => el("div",{class:"kv",style:"border:1px solid var(--bad);border-radius:10px;padding:8px 10px;margin-bottom:8px;color:var(--bad)",title:u.zaman||""}, u.metin)),   // C1: çökme döngüsüyle düşen görev
+    el("p",{class:"note"}, g.now || "—"),
+    el("h3",{},"Zihin"),
+    el("div",{class:"tiles"}, tile("TAMAMLANAN GÖREV", m.tasks_done), tile("MODEL ÇAĞRISI", m.model_calls), tile("TESLİMAT KANITI", g.capabilities.proofs), tile("PROFİL MADDESİ", m.profile_items), tile("FİKRİN", m.ideas), tile("ARŞİV DOSYASI", m.archive_files.toLocaleString("de-CH")), tile("ÖLÇÜM KOŞUSU", m.eval_runs), tile("HEDEF", m.goals)),
+    el("h3",{},"Kendiliğinden çalışma"),
+    g.rhythms.length ? el("div",{class:"rows"}, ...g.rhythms.map(r => el("div",{}, el("span",{class:"bd "+(r.enabled?(r.last?"ok":"stage"):""),style:"margin-right:8px"}, r.enabled ? (r.last ? "çalışıyor" : "bekliyor") : "kapalı"), r.id.replace("RTM-",""), el("small",{}, `${r.purpose} · ${r.every==="daily"?"günlük":"haftalık"} · koşu başına en çok CHF ${r.cap_chf.toFixed(2)}${r.last ? " · son: "+r.last : ""}`))))
+      : el("div",{class:"empty"},"Çekirdek henüz kendiliğinden çalışmıyor. Başlatmak için bir kez çalıştır:", el("br"), el("code",{},"tools/cekirdek_baslat.sh")),
+    el("h3",{},`MENTIS'in kendi gelişim önerileri (${g.improvements.length})`),
+    ...(g.improvements.length ? g.improvements.map(i => el("div",{class:"card",style:"cursor:default"},
+        el("div",{class:"badges"}, el("span",{class:"bd "+({ONERI:"mdl",KABUL:"ok",YAPILDI:"ok",REDDEDILDI:""})[i.status]}, ({ONERI:"öneri",KABUL:"kabul edildi",YAPILDI:"yapıldı",REDDEDILDI:"reddedildi"})[i.status]), el("span",{class:"bd stage"},i.area), el("span",{class:"bd"},"efor "+i.effort), i.needs_user ? el("span",{class:"bd warn"},"senden bir şey gerekiyor") : null),
+        el("h4",{},i.title), el("div",{class:"kv"}, el("span",{},"Neden: "), i.why), el("div",{class:"kv"}, el("span",{},"Beklenen etki: "), i.effect), el("div",{class:"kv"}, el("span",{},"İlk adım: "), i.first_step),
+        i.needs_user ? el("div",{class:"kv"}, el("span",{},"Senden gereken: "), i.needs_user) : null))
+      : [el("div",{class:"empty"},"MENTIS henüz kendine bakmadı. Bir kez elle çalıştırmak için:", el("br"), el("code",{},"mentis gelisim oner"))]),
+    el("h3",{},`Otomasyon — MENTIS'in ürettiği yazılım (${(g.otomasyon||[]).length})`),
+    ...((g.otomasyon||[]).length ? g.otomasyon.map(o => el("div",{class:"card",style:"cursor:default"},
+        el("div",{class:"badges"}, el("span",{class:"bd "+(o.gecti?"ok":"warn")}, o.gecti ? "gizli kabul testleri geçti" : "geçmedi"), el("span",{class:"bd"}, o.uygulandi === true ? "uygulandı" : "öneri — otomatik uygulama yok"),
+          el("span",{class:"bd "+(o.otonom_baslatma?"ok":"stage")}, o.otonom_baslatma ? "MENTIS kendisi başlattı" : "geliştirici başlattı ("+o.baslatan+")")),
+        el("h4",{},o.gorev+" · "+(o.durum||"?")), el("div",{class:"kv"}, el("span",{},"Sonuç: "), o.ozet),
+        el("div",{class:"kv"}, el("span",{},"Dosyalar: "), o.dosyalar.join(", ") || "—"),
+        el("div",{class:"kv"}, el("span",{},"Gerçek kullanım: "), `${o.cagri} model çağrısı · ${o.girdi.toLocaleString("de-CH")} girdi / ${o.cikti.toLocaleString("de-CH")} çıktı belirteci · ${o.deneme} deneme`),
+        el("div",{class:"kv"}, el("span",{},"Manuel müdahale: "), o.manuel)))
+      : [el("div",{class:"empty"},"MENTIS henüz yazılım üretmedi.")]),
+    el("h3",{},`Araçlar — MENTIS'in kullanabildikleri (${(g.araclar||[]).length})`),
+    ...((g.araclar||[]).length ? [el("div",{class:"rows"}, ...g.araclar.map(a => el("div",{},
+        el("span",{class:"bd "+(a.durum==="kullanıldı"?"ok":(a.durum==="onay bekliyor"?"warn":"stage")),style:"margin-right:8px"}, a.durum),
+        a.id, el("small",{}, `${a.tur} · başarılı ${a.basarili} · bekleyen ${a.bekleyen} · reddedilen/başarısız ${a.reddedilen}${a.son_ms ? " · son: "+new Date(a.son_ms).toLocaleString("de-CH") : ""}${a.izin ? " · izin "+a.izin : ""}`))))]
+      : [el("div",{class:"empty"},"Araç kataloğu boş ya da okunamadı.")]),
+    el("h3",{},"Kalite"), el("div",{class:"badges"}, ...Object.entries(q).map(([k,v]) => el("span",{class:"bd "+(v.ok?"ok":"bad"),title:v.detail}, k+": "+(v.ok?"geçti":"KALDI")))),
+    ...(q.testler ? [el("div",{class:"kv"}, el("span",{},"Son tam denetim: "), q.testler.detail)] : []),
+    el("h3",{},"Yol haritası"),
+    ...g.phases.map(ph => { const d = el("div",{class:"phase"}, el("div",{class:"ph",role:"button",tabindex:"0"}, ph.title, el("span",{},ph.done+" / "+ph.total)), el("div",{class:"meter",style:"margin-top:0"}, el("i",{style:"width:"+(ph.total?ph.done/ph.total*100:0).toFixed(0)+"%"})),
+        el("ul",{}, ...ph.steps.map(s => { const li = el("li",{}, el("i",{style:"background:"+(ST_COL[s.status]||"#55627a")}), el("span",{}, s.id+" · "+s.title+" ", el("small",{}, "— "+(ST_TR[s.status]||s.status)+(s.note?" · "+s.note:"")))); li.onclick = e => { e.stopPropagation(); focus("step:"+s.id); }; return li; })));
+      if (ph.done < ph.total) d.classList.add("open"); d.firstChild.onclick = () => d.classList.toggle("open"); return d; }),
+    el("h3",{},"Kanıtlanmış yetenek alanları"),
+    sk.length ? el("div",{class:"bars"}, ...sk.map(([n,v]) => el("div",{}, n, el("div",{class:"meter",style:"margin:0"}, el("i",{style:"width:"+(v/mx*100).toFixed(0)+"%"})), el("span",{},v)))) : el("div",{class:"empty"},"Henüz kabul testinden geçmiş teslimat yok."),
+    ...(g.competency && g.competency.length ? [el("h3",{},"Yetkinlik haritası — en zayıf alan en üstte"),
+      el("div",{class:"bars"}, ...g.competency.map(c => { const mx = Math.max(1, ...g.competency.map(x => x.sourced)); return el("div",{title:`${c.sourced} kaynaklı ilke · ${c.weak} zayıf · ${c.researched} araştırılmış soru · ${c.queued} sırada`}, c.name.length > 16 ? c.name.slice(0,15)+"…" : c.name,
+        el("div",{class:"meter",style:"margin:0"}, el("i",{style:"width:"+(c.sourced/mx*100).toFixed(0)+"%"+(c.sourced===0?";background:var(--bad)":"")})), el("span",{},c.sourced)); }))] : []),
+    el("h3",{},"Bilgi tabanları"),
+    el("div",{class:"badges"}, ...g.knowledge.map(k => el("span",{class:"bd ok"}, `${k.name} · ${k.principles} ilke · v${k.version}`)), ...g.knowledge_planned.map(n => el("span",{class:"bd",title:"sırada"}, n))),
+    ...(g.waiting_user && g.waiting_user.length ? [el("h3",{},"Seni bekleyenler"), el("div",{class:"rows"}, ...g.waiting_user.map(w => el("div",{}, typeof w === "string" ? w : (w.title || w.text || JSON.stringify(w)), typeof w === "object" && w.detail ? el("small",{},w.detail) : null)))] : [])];
+}
+function renderStation(){
+  const S = $("station"); if (station === "evren" || !stData){ if (station === "evren") S.classList.remove("open"); return; }
+  const top = S.querySelector(".body")?.scrollTop || 0, openDetails = [...S.querySelectorAll("details")].map(d => d.open), openPh = [...S.querySelectorAll(".phase")].map(d => d.classList.contains("open"));
+  const kz = station === "kazanc";
+  const close = el("button",{class:"ib",title:"Kapat (Esc)","aria-label":"Kapat",style:"margin-left:auto;flex:none"}, svgEl("M3 3l6 6M9 3l-6 6")); close.onclick = () => goStation("evren");
+  S.replaceChildren(el("header",{}, el("div",{}, el("h2",{}, kz ? "KAZANÇ İSTASYONU" : "GELİŞİM İSTASYONU"), el("p",{}, kz ? "Para kazanma yolları, tahminleri, gerçekleşen ve harcama." : "MENTIS'in kendini nasıl ve ne kadar geliştirdiği.")), close),
+    el("div",{class:"body"}, ...(kz ? renderKazanc(stData.kazanc) : renderGelisim(stData.gelisim))));
+  S.classList.add("open"); S.querySelector(".body").scrollTop = top;
+  [...S.querySelectorAll("details")].forEach((d,i) => { if (openDetails[i]) d.open = true; });
+  if (openPh.length) [...S.querySelectorAll(".phase")].forEach((d,i) => d.classList.toggle("open", !!openPh[i]));
+}
+addEventListener("resize", viewOffset);
+
+let lastOk = 0, sig = "";
+async function refresh(){
+  try {
+    const [g, s, st] = await Promise.all([fetch("/api/graph",{cache:"no-store"}).then(r => r.json()), fetch("/api",{cache:"no-store"}).then(r => r.json()), fetch("/api/stations",{cache:"no-store"}).then(r => r.json())]);
+    const ss = JSON.stringify([st.kazanc, st.gelisim]); if (ss !== stSig){ stSig = ss; stData = st; renderStation(); }
+    const ns = JSON.stringify(g.nodes.map(n => [n.id,n.status,n.label,n.size])) + g.edges.length;
+    if (ns !== sig){ sig = ns; graphData = g; rebuild(g); }
+    $("now").replaceChildren(el("b",{},"ŞU AN: "), s.now ? s.now.text : "—");
+    lastOk = Date.now(); $("fresh").className = ""; $("fresh").textContent = new Date().toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"});
+  } catch(e){ $("fresh").className = "stale"; $("fresh").textContent = "bağlantı yok — görüntü eski" + (lastOk ? " (" + new Date(lastOk).toLocaleTimeString("tr-TR") + ")" : ""); }
+}
+refresh(); setInterval(refresh, 5000);
+
+function frame(t){
+  // Dönüş merkezi kaymasın: otomatik dönüş açıkken ve kullanıcı sahneyi tutmuyorken, dönüş merkezi (seçili düğüm, istasyon ya da çekirdek)
+  // yumuşakça yerine çekilir; kamera aynı miktarda taşınır ki görüntü sıçramasın. Böylece evren olduğu yerde döner, ekrandan kaymaz.
+  if (controls.autoRotate && !fly && !holding){ const h = orbitHome(); if (h){ const d = h.clone().sub(controls.target); if (d.lengthSq() > .01){ d.multiplyScalar(.05); controls.target.add(d); camera.position.add(d); } } }
+  controls.update();
+  if (activeId && nodes.has(activeId) && !reduce){ const x = nodes.get(activeId), k = 1 + .35*Math.sin(t/260); x.glow.scale.setScalar(x.r*5.5*k); x.mesh.material.uniforms.uHot.value = .5 + .5*Math.sin(t/260); }   // tek hareketli düğüm: şu an yürüyen adım
+  if (fly){ const k = reduce ? 1 : .06; controls.target.lerp(fly.t, k); camera.position.lerp(fly.p, k); if (camera.position.distanceTo(fly.p) < .8) fly = null; }
+  placeLabels(); composer.render(); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__universe = () => ({nodes: nodes.size, edges: edges.length, selected,
+  screen: id => { const x = nodes.get(id); if (!x) return null; const v = x.pos.clone().project(camera); return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight]; }});
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "_not": "Korunan ilan seti (G23-S5). SENTETİK veri: gerçek kuruluş ya da ilan değildir. ELLE DEĞİŞTİRME.",
+  "now": "2026-11-11T00:00:00Z",
+  "notices": [
+    {"source": "SRC-A", "external_id": "A-1", "official_ref": "2026/S 100-0001", "title": "Stok yönetim yazılımı bakım hizmeti", "closes_at": "2026-12-15T12:00:00Z", "is_published_call": true, "application_channel": "portal:tender-a/100-0001", "buyer": {"country": "CH", "registry_id": "CHE-100.000.001", "name": "Örnek Belediye A"}},
+    {"source": "SRC-B", "external_id": "B-77", "official_ref": "2026/S 100-0001", "title": "Stok Yönetim Yazılımı — Bakım Hizmeti (kopya yayın)", "closes_at": "2026-12-15T12:00:00Z", "is_published_call": true, "application_channel": "portal:tender-a/100-0001", "buyer": {"country": "CH", "registry_id": "CHE-100.000.001", "name": "Ornek Belediye A"}},
+    {"source": "SRC-A", "external_id": "A-1", "official_ref": "2026/S 100-0001", "title": "Stok yönetim yazılımı bakım hizmeti", "closes_at": "2026-12-15T12:00:00Z", "is_published_call": true, "application_channel": "portal:tender-a/100-0001", "buyer": {"country": "CH", "registry_id": "CHE-100.000.001", "name": "Örnek Belediye A"}},
+    {"source": "SRC-A", "external_id": "A-2", "official_ref": "2026/S 090-0042", "title": "Web sitesi yenileme", "closes_at": "2026-10-30T12:00:00Z", "is_published_call": true, "application_channel": "portal:tender-a/090-0042", "buyer": {"country": "CH", "registry_id": "CHE-100.000.002", "name": "Örnek Kurum B"}},
+    {"source": "SRC-A", "external_id": "A-3", "official_ref": "2026/S 101-0007", "title": "Veri taşıma danışmanlığı", "closes_at": "2026-12-01T12:00:00Z", "is_published_call": true, "application_channel": "portal:tender-a/101-0007", "buyer": {"country": "CH", "registry_id": "CHE-200.000.001", "name": "Müller Holding AG"}},
+    {"source": "SRC-A", "external_id": "A-4", "official_ref": "2026/S 101-0008", "title": "Veri taşıma danışmanlığı", "closes_at": "2026-12-01T12:00:00Z", "is_published_call": true, "application_channel": "portal:tender-a/101-0008", "buyer": {"country": "CH", "registry_id": "CHE-200.000.999", "name": "Müller Holding AG"}},
+    {"source": "SRC-C", "external_id": "C-9", "title": "Bir forumda 'CRM arıyoruz' yazısı", "closes_at": null, "is_published_call": false, "application_channel": null, "buyer": {"country": "CH", "registry_id": null, "name": "Müller Holding"}},
+    {"source": "SRC-B", "external_id": "B-80", "official_ref": "2026/S 102-0050", "title": "Raporlama panosu geliştirme", "closes_at": "2027-01-20T12:00:00Z", "is_published_call": true, "application_channel": "portal:tender-b/102-0050", "buyer": {"country": "DE", "registry_id": "HRB-55555", "name": "Beispiel Stadtwerke"}}
+  ],
+  "expected": {"opportunities": 6, "active": 5, "organizations": 6, "intent_evidenced": 5, "signals": 7}
+}

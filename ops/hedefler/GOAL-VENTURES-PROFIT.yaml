@@ -1,0 +1,62 @@
+# VENTURES hedefi v3: resmî basamaklar değişmedi; kullanıcının 5 kat aspirasyonu eklendi (ADR-073).
+schema_version: 1
+goal_id: GOAL-VENTURES-PROFIT
+version: 3
+created_at: PENDING_FIRST_COMMIT_TIMESTAMP
+owner: USER
+domain: VENTURES
+objective: Kanıta dayalı, sürdürülebilir ve ölçeklenebilir faaliyet kârı oluştur
+protected: PENDING_USER_CONFIRMATION
+priority_class: PENDING_USER_CONFIRMATION
+desired_outcomes:
+  metric: monthly_verified_operating_profit_chf
+  targets:
+    day_90: 2000
+    day_180: 5000
+    stretch_day_90: 10000
+    stretch_day_180: 25000
+  accounting_period: PENDING_USER_CONFIRMATION
+  day_zero: PENDING_OPERATIONAL_EVENT
+  stretch_note: 'Kullanıcı aspirasyonu (11.11.2026): resmî hedefin 5 katı. Ölçülen
+    resmî basamaklar 2000/5000 olarak kalır; hiçbiri garanti değildir.'
+leading_indicators:
+- verified_paid_demand
+- qualified_opportunity_count
+- customer_conversion
+- contribution_profit
+- recurring_revenue
+guardrail_metrics:
+- guardian_policy
+- user_protected_core_goals
+- cash_and_liability_reserves
+- customer_delivery_quality
+- legal_and_data_compliance
+- authorization_spend_caps
+constraints:
+  contracting_entity: HUMANVERSE_LTD
+  binding_commitments_require: entity_officer_authorization
+  no_guaranteed_income_claims: true
+time_horizons:
+- PAST
+- NOW
+- NEAR_FUTURE
+- LONG_TERM
+deadline:
+  day_90: PENDING_DAY_ZERO
+  day_180: PENDING_DAY_ZERO
+resource_envelope:
+  monthly_total_spend_chf:
+    min: 0
+    max: 300
+    scope: ALL_INCLUSIVE
+  reinvestment_target_of_distributable_profit: 0.5
+dependencies: []
+evidence_policy: Reconciled ledger and policy-compliant accounting
+stop_conditions:
+- guardian_global_stop
+- monthly_total_spend_cap_reached
+- reserve_below_obligations
+review_policy:
+  cadence: per_phase_and_at_day_90_and_day_180
+  on_miss: diagnose_and_propose_revision_never_silently_lower
+status: ACTIVE

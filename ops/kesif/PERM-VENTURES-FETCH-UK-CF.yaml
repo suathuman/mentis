@@ -1,0 +1,43 @@
+schema_version: 2
+permission_id: PERM-VENTURES-FETCH-UK-CF
+version: 2
+issuer: USER
+subject:
+  domain: VENTURES
+  roles:
+  - sample_agent
+  goal_ids:
+  - GOAL-VENTURES-PROFIT
+resource:
+  provider: SRC-UK-CF
+  account_ref: public
+  resource_types:
+  - web_source
+  targets:
+  - web:*
+actions_allowed:
+- fetch
+actions_denied:
+- send_message
+- publish
+- contract_sign
+- transfer_money
+- delete_account
+- change_permissions
+data:
+  maximum_sensitivity: PUBLIC
+  purpose: ventures_kesif
+  external_transfer: true
+limits:
+  calls_per_day: 40
+  total_cost_chf: 0
+  concurrency: 1
+  auto_risk_ceiling: R1
+validity:
+  from: '2026-11-11T16:07:48Z'
+  until: '2026-12-11T16:08:48Z'
+  revocable: true
+  require_recheck: true
+audit:
+  redact_secrets: true
+  log_decision: true

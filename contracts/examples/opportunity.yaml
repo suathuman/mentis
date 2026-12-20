@@ -1,0 +1,23 @@
+schema_version: 1
+id: OPP-EXAMPLE
+venture_id: VENTURE-EXAMPLE
+source_signals: [SIGNAL-EXAMPLE]
+organization_ref: ORG-EXAMPLE
+problem_hypothesis: "PENDING_RESEARCH"
+demand_status: HYPOTHESIS
+buying_intent_evidence: []
+budget_evidence: []
+urgency_evidence: []
+decision_maker_evidence: []
+competitive_context: []
+delivery_capability_refs: []
+estimates:
+  potential_price_chf: null
+  estimated_direct_cost_chf: null
+  estimated_cac_chf: null
+  estimated_days_to_first_payment: null
+  uncertainty: HIGH
+compliance_status: NOT_CHECKED
+experimentation_status: DISCOVERY
+last_verified_at: null
+status: CANDIDATE

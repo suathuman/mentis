@@ -1,0 +1,33 @@
+schema_version: 1
+task_id: TASK-DEMO-FAZ1
+parent_task_id: null
+goal_id: GOAL-CORE-DEMO
+project_id: PRJ-DEMO
+owner_domain: CORE
+objective: "Faz 1 gösterimi: proje notuna bir satır yaz"
+inputs:
+  plan:
+    - {op: compute, steps: 3, step_ms: 200}
+    - op: action
+      key: not-yaz
+      tool: fs.write_project_file
+      target: "file:PRJ-DEMO/notlar/faz1.md"
+      payload:
+        target_type: project_file
+        data_class: INTERNAL
+        content: "# Faz 1\n\nBu satırı MENTIS, kullanıcı onayıyla ve Action Gateway üzerinden yazdı.\n"
+required_capabilities: [sample_steps, project_file_write]
+requested_effects: [write_project_file]     # istek; izni Guardian verir
+external_communication: false
+dependencies: {task_ids: [], mode: ALL_REQUIRED}
+success_criteria:
+  evaluator: action_receipt_evaluator
+  rule: "Dosya özeti onaylanan içerikle aynı ve eylem FINALIZED/SUCCEEDED"
+evidence_required: [result_artifact, action_receipt]
+resource_policy_ref: CORE-DEMO
+time_limit: bounded
+retry_policy: RECONCILE_BEFORE_RETRY
+checkpoint_required: true
+authority_location: MAC
+state: CREATED
+state_version: 1

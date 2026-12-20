@@ -1,0 +1,4 @@
+# Web'e gidecek sorularda geçmemesi gereken özel adlar (ADR-083). Soru bu sözcüklerden birini içeriyorsa reddedilir.
+# Liste elle tutulur ve kayıtlı kuruluş adlarıyla kendiliğinden genişler. Küçük harf, sözcük kökü olarak eşleşir.
+schema: ozel-terimler/1
+terms: [doucee, doucée, humanverse, bonitta, mentis, suat, osman, yilmaz, yılmaz]
